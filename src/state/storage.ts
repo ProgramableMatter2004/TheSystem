@@ -1,0 +1,66 @@
+// Saving and loading. Everything lives in this browser's localStorage on the phone:
+// nothing is ever sent anywhere.
+import type { GameState } from '../game/types'
+import { DEFAULT_SETTINGS, newGame } from './actions'
+import { emptyStatXp } from '../game/stats'
+
+const KEY = 'the-system:save'
+
+export function loadState(): GameState {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return newGame()
+    return migrate(JSON.parse(raw))
+  } catch {
+    return newGame()
+  }
+}
+
+export function saveState(state: GameState): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // Storage full or blocked (e.g. private browsing). The app keeps working in memory.
+  }
+}
+
+export function clearState(): void {
+  localStorage.removeItem(KEY)
+}
+
+/**
+ * Fill in anything missing from older saves or backups, so new fields never crash old data.
+ * When the save format changes in a big way, bump `version` and convert here.
+ */
+export function migrate(data: unknown): GameState {
+  if (!data || typeof data !== 'object') throw new Error('Not a save file')
+  const d = data as Partial<GameState>
+  if (d.version !== 1) throw new Error('Unknown save version')
+  const base = newGame()
+  return {
+    ...base,
+    ...d,
+    settings: { ...DEFAULT_SETTINGS, ...d.settings },
+    statXp: { ...emptyStatXp(), ...d.statXp },
+    days: d.days ?? {},
+    customQuests: d.customQuests ?? [],
+    pendingPenalties: d.pendingPenalties ?? [],
+    lastSeenDate: d.lastSeenDate ?? null,
+  } as GameState
+}
+
+/** Ask the browser not to clear our data when space is low (helps on iPhone). */
+export async function requestPersistentStorage(): Promise<void> {
+  try {
+    await navigator.storage?.persist?.()
+  } catch {
+    // Not supported: fine.
+  }
+}
+
+/** Turn the save into a downloadable backup file. */
+export function backupFile(state: GameState): File {
+  const blob = JSON.stringify(state, null, 2)
+  const stamp = new Date().toISOString().slice(0, 10)
+  return new File([blob], `the-system-backup-${stamp}.json`, { type: 'application/json' })
+}
