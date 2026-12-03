@@ -46,6 +46,7 @@ export function migrate(data: unknown): GameState {
     customQuests: d.customQuests ?? [],
     pendingPenalties: d.pendingPenalties ?? [],
     lastSeenDate: d.lastSeenDate ?? null,
+    ascended: d.ascended ?? false,
   } as GameState
 }
 

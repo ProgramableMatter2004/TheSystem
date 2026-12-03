@@ -1,7 +1,7 @@
 // Morning check-in: mood, optional tags, and today's condition.
 // The answers shape which quests the System hands out.
 import { useState } from 'react'
-import { Panel, SysTag } from '../components/ui'
+import { Panel } from '../components/ui'
 import { useGame } from '../state/GameContext'
 import { checkIn, CHECK_IN_XP } from '../state/actions'
 import { MOOD_LABELS, MOOD_TAGS, sickDaysThisMonth } from '../game/daily'
@@ -17,7 +17,7 @@ const CONDITIONS: Array<{ id: Condition; label: string; note: string }> = [
 ]
 const PARTS: BodyPart[] = ['arms', 'legs', 'back', 'core']
 
-export function CheckIn({ onClose }: { onClose: () => void }) {
+export function CheckIn({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { state, today, update } = useGame()
   const existing = state.days[today]
   const [mood, setMood] = useState<Mood | null>(existing?.mood ?? null)
@@ -32,14 +32,13 @@ export function CheckIn({ onClose }: { onClose: () => void }) {
   const submit = () => {
     if (!mood) return
     update((s) => checkIn(s, today, { mood, tags, condition, injuredPart: condition === 'injured' ? part : undefined }))
-    onClose()
+    onDone()
   }
 
   return (
     <div className="overlay" role="dialog" aria-modal="true">
-      <Panel title="Daily check-in">
-        <SysTag>Status report</SysTag>
-        <p className="label" style={{ marginTop: 14 }}>How are you feeling?</p>
+      <Panel hero title="Status report" aside="Daily check-in">
+        <p className="label" style={{ marginTop: 0 }}>How are you feeling?</p>
         <div className="mood-row">
           {([1, 2, 3, 4, 5] as Mood[]).map((m) => (
             <button

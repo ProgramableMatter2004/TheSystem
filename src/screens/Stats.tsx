@@ -11,9 +11,9 @@ export function Stats() {
 
   return (
     <div className="stack">
-      <Panel title="Rank">
+      <Panel hero title="Rank">
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <RankBadge rank={state.rank} size={70} />
+          <RankBadge rank={state.rank} />
           <div>
             <SysTag>Current rank</SysTag>
             <p className="hint" style={{ margin: '6px 0 0' }}>
@@ -57,12 +57,12 @@ export function Stats() {
               <div key={k} className="stat-detail" style={{ ['--c' as string]: info.color }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <span>
-                    <b className="display" style={{ color: info.color, fontSize: '0.9rem' }}>
+                    <b className="mono" style={{ color: info.color, fontSize: '0.85rem' }}>
                       {k}
                     </b>{' '}
                     {info.name} <span className="hint">· {info.group}</span>
                   </span>
-                  <span className="display" style={{ fontSize: '0.8rem' }}>
+                  <span className="mono" style={{ fontSize: '0.8rem' }}>
                     LV {level}
                   </span>
                 </div>

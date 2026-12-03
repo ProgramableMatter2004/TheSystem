@@ -3,7 +3,7 @@
 // which keeps React happy and makes the rules easy to test.
 import type { CheckIn } from '../game/daily'
 import { generateQuests, isCleared, xpMultiplier } from '../game/daily'
-import { higherRank, rankFromProgress } from '../game/progression'
+import { MAX_LEVEL, higherRank, levelFromXp, rankFromProgress } from '../game/progression'
 import { emptyStatXp } from '../game/stats'
 import { PENALTY_QUESTS } from '../data/questPool'
 import type { GameState, Profile, QuestDef, Settings, StatKey } from '../game/types'
@@ -32,6 +32,7 @@ export function newGame(now = new Date()): GameState {
     customQuests: [],
     pendingPenalties: [],
     lastSeenDate: null,
+    ascended: false,
   }
 }
 
@@ -50,7 +51,9 @@ export function grantXp(state: GameState, xp: number, stats: StatKey[]): GameSta
   }
   const totalXp = Math.max(0, state.totalXp + xp)
   const rank = higherRank(state.rank, rankFromProgress(totalXp, statXp))
-  return { ...state, totalXp, statXp, rank }
+  // Ascension: rank S at level 100. Once earned it is never taken away.
+  const ascended = state.ascended || (rank === 'S' && levelFromXp(totalXp).level >= MAX_LEVEL)
+  return { ...state, totalXp, statXp, rank, ascended }
 }
 
 export function completeAwakening(state: GameState, profile: Profile, today: string): GameState {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { levelFromXp, rankFromProgress, statLevelFromXp, totalXpForLevel } from '../progression'
 import { generateQuests, settlePastDays } from '../daily'
-import { checkIn, completeAwakening, newGame, toggleQuest } from '../../state/actions'
+import { checkIn, completeAwakening, grantXp, newGame, toggleQuest } from '../../state/actions'
 import type { GameState, Profile, StatKey } from '../types'
 import { addDays } from '../dates'
 
@@ -101,5 +101,17 @@ describe('streaks and penalties', () => {
     let s = { ...started(), streak: 3 }
     s = settlePastDays(s, addDays(DAY, 3))
     expect(s.streak).toBe(0)
+  })
+})
+
+describe('ascension', () => {
+  it('unlocks at rank S and level 100, and stays unlocked', () => {
+    let s = { ...started(), statXp: allStats(10_000) }
+    expect(s.ascended).toBe(false)
+    s = grantXp(s, totalXpForLevel(100), ['DIS'])
+    expect(s.rank).toBe('S')
+    expect(s.ascended).toBe(true)
+    s = grantXp(s, -totalXpForLevel(100), ['DIS'])
+    expect(s.ascended).toBe(true)
   })
 })

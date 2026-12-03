@@ -109,6 +109,8 @@ export interface GameState {
   customQuests: QuestDef[]
   /** Penalty quests waiting to be added to the next day. */
   pendingPenalties: QuestDef[]
+  /** Reached rank S and level 100: the Ascension theme is unlocked for good. */
+  ascended: boolean
   /** Last day the app was opened. Used to notice skipped days. */
   lastSeenDate: string | null
 }

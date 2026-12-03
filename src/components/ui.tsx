@@ -3,15 +3,33 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Rank } from '../game/types'
 import { RANK_COLORS } from '../game/rankColors'
 
-export function Panel({ title, children, style, className = '' }: { title?: ReactNode; children: ReactNode; style?: CSSProperties; className?: string }) {
+/** A "System window": cut corners, a 1px glowing outline, dark glass inside. */
+export function Panel({
+  title,
+  aside,
+  children,
+  hero = false,
+  className = '',
+  style,
+}: {
+  title?: ReactNode
+  aside?: ReactNode // small readout on the right of the title
+  children: ReactNode
+  hero?: boolean // brighter gradient outline for the main panel
+  className?: string
+  style?: CSSProperties
+}) {
   return (
-    <section className={`panel ${className}`} style={style}>
-      {title && (
-        <div className="panel-title">
-          <h2>{title}</h2>
-        </div>
-      )}
-      {children}
+    <section className={`panel ${hero ? 'hero' : ''} ${className}`} style={style}>
+      <div className="panel-inner">
+        {(title || aside) && (
+          <div className="panel-title">
+            {title && <h2>{title}</h2>}
+            {aside && <span className="mono hint" style={{ fontSize: '0.7rem' }}>{aside}</span>}
+          </div>
+        )}
+        {children}
+      </div>
     </section>
   )
 }
@@ -19,27 +37,42 @@ export function Panel({ title, children, style, className = '' }: { title?: Reac
 export function Bar({ value, color }: { value: number; color?: string }) {
   const pct = Math.max(0, Math.min(1, value)) * 100
   return (
-    <div className="bar">
-      <span style={{ width: `${pct}%`, background: color, boxShadow: color ? `0 0 10px ${color}` : undefined }} />
+    <div className="bar" style={color ? { background: `color-mix(in srgb, ${color} 15%, transparent)` } : undefined}>
+      <span style={{ width: `${pct}%`, background: color, boxShadow: color ? `0 0 6px ${color}` : undefined }} />
     </div>
   )
 }
 
-/** Hexagonal rank badge. */
-export function RankBadge({ rank, size = 54 }: { rank: Rank; size?: number }) {
-  const c = RANK_COLORS[rank]
+/** XP bar drawn as 20 small segments, like a game HUD. */
+export function Segments({ value }: { value: number }) {
+  const lit = Math.round(Math.max(0, Math.min(1, value)) * 20)
   return (
-    <svg width={size} height={size} style={{ flex: "none" }} viewBox="0 0 60 60" aria-label={`Rank ${rank}`} role="img">
-      <polygon points="30,3 54,16 54,44 30,57 6,44 6,16" fill="rgba(4,10,20,0.85)" stroke={c} strokeWidth="2.5" style={{ filter: `drop-shadow(0 0 5px ${c})` }} />
-      <polygon points="30,10 48,20 48,40 30,50 12,40 12,20" fill="none" stroke={c} strokeOpacity="0.35" strokeWidth="1" />
-      <text x="30" y="38" textAnchor="middle" fontFamily="Orbitron" fontWeight="900" fontSize="22" fill={c}>
-        {rank}
-      </text>
-    </svg>
+    <div className="segments" aria-hidden="true">
+      {Array.from({ length: 20 }, (_, i) => (
+        <span key={i} className={i < lit ? 'lit' : ''} />
+      ))}
+    </div>
   )
 }
 
-/** "[ SYSTEM ]" style heading tag. */
+/** Rank readout box. */
+export function RankBadge({ rank, size = 'md' }: { rank: Rank; size?: 'md' | 'xl' }) {
+  const c = RANK_COLORS[rank]
+  const xl = size === 'xl'
+  return (
+    <div
+      className="rank-badge"
+      role="img"
+      aria-label={`Rank ${rank}`}
+      style={{ borderColor: c, boxShadow: `0 0 18px color-mix(in srgb, ${c} 35%, transparent) inset`, padding: xl ? '14px 28px' : undefined }}
+    >
+      <span className="mono">RANK</span>
+      <b style={{ color: c, textShadow: `0 0 12px ${c}`, fontSize: xl ? '4rem' : undefined }}>{rank}</b>
+    </div>
+  )
+}
+
+/** "[ SYSTEM ]" style tag. */
 export function SysTag({ children }: { children: ReactNode }) {
   return <div className="sys-tag">[ {children} ]</div>
 }

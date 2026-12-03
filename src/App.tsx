@@ -7,6 +7,7 @@ import { Quests } from './screens/Quests'
 import { Stats } from './screens/Stats'
 import { Settings } from './screens/Settings'
 import { CheckIn } from './screens/CheckIn'
+import { QuestAlert } from './screens/QuestAlert'
 import { Celebration } from './components/Celebration'
 import { IconQuests, IconSettings, IconStats, IconStatus } from './components/Icons'
 
@@ -23,6 +24,7 @@ function Shell() {
   const { state, today } = useGame()
   const [tab, setTab] = useState<Tab>('home')
   const [checkInOpen, setCheckInOpen] = useState(false)
+  const [alertOpen, setAlertOpen] = useState(false) // the "new daily quest" notice
   const [laterOn, setLaterOn] = useState<string | null>(null) // day the Player tapped "Later"
 
   if (!state.profile) return <Awakening />
@@ -61,8 +63,13 @@ function Shell() {
             setCheckInOpen(false)
             setLaterOn(today)
           }}
+          onDone={() => {
+            setCheckInOpen(false)
+            setAlertOpen(true)
+          }}
         />
       )}
+      {alertOpen && <QuestAlert onAccept={() => setAlertOpen(false)} />}
       <Celebration />
     </>
   )

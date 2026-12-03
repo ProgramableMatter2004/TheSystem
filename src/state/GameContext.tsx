@@ -7,7 +7,7 @@ import { settlePastDays } from '../game/daily'
 import { levelFromXp } from '../game/progression'
 import { dateKey } from '../game/dates'
 
-export type Celebration = { type: 'level'; level: number } | { type: 'rank'; rank: Rank }
+export type Celebration = { type: 'level'; level: number } | { type: 'rank'; rank: Rank } | { type: 'ascension' }
 
 interface GameContextValue {
   state: GameState
@@ -17,6 +17,9 @@ interface GameContextValue {
   replace: (s: GameState) => void
   celebration: Celebration | null
   dismissCelebration: () => void
+  /** Try the Ascension theme before earning it (not saved). */
+  previewAscension: boolean
+  setPreviewAscension: (on: boolean) => void
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
@@ -28,7 +31,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return loaded.profile ? settlePastDays(loaded, dateKey()) : loaded
   })
   const [celebration, setCelebration] = useState<Celebration | null>(null)
-  const prev = useRef({ level: levelFromXp(state.totalXp).level, rank: state.rank })
+  const [previewAscension, setPreviewAscension] = useState(false)
+  const prev = useRef({ level: levelFromXp(state.totalXp).level, rank: state.rank, ascended: state.ascended })
+
+  // Switch the whole app to violet and black once Ascension is earned (or previewed).
+  useEffect(() => {
+    const ascension = state.ascended || previewAscension
+    document.documentElement.dataset.theme = ascension ? 'ascension' : 'blue'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ascension ? '#030106' : '#020409')
+  }, [state.ascended, previewAscension])
 
   // Save after every change.
   useEffect(() => saveState(state), [state])
@@ -36,10 +47,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // Celebrate when level or rank goes up. Rank-ups win over level-ups.
   useEffect(() => {
     const level = levelFromXp(state.totalXp).level
-    if (state.rank !== prev.current.rank) setCelebration({ type: 'rank', rank: state.rank })
+    if (state.ascended && !prev.current.ascended) setCelebration({ type: 'ascension' })
+    else if (state.rank !== prev.current.rank) setCelebration({ type: 'rank', rank: state.rank })
     else if (level > prev.current.level) setCelebration({ type: 'level', level })
-    prev.current = { level, rank: state.rank }
-  }, [state.totalXp, state.rank])
+    prev.current = { level, rank: state.rank, ascended: state.ascended }
+  }, [state.totalXp, state.rank, state.ascended])
 
   // When the app comes back after midnight, roll over to the new day.
   useEffect(() => {
@@ -58,13 +70,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((change: (s: GameState) => GameState) => setState(change), [])
   const replace = useCallback((s: GameState) => {
-    prev.current = { level: levelFromXp(s.totalXp).level, rank: s.rank }
+    prev.current = { level: levelFromXp(s.totalXp).level, rank: s.rank, ascended: s.ascended }
     setState(s)
   }, [])
 
   return (
     <GameContext.Provider
-      value={{ state, today, update, replace, celebration, dismissCelebration: () => setCelebration(null) }}
+      value={{ state, today, update, replace, celebration, dismissCelebration: () => setCelebration(null), previewAscension, setPreviewAscension }}
     >
       {children}
     </GameContext.Provider>
