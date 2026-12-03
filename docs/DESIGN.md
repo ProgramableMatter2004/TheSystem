@@ -35,10 +35,11 @@ any existing show, comic or game are used.
 
 ## 3. Look and feel
 
-### Default theme: System Blue
-Near-black background, glowing electric-blue holographic panels, a faint scan-line shimmer, a
-techy display font (Orbitron) with a readable body font (Rajdhani), and panels that slide in like
-holograms.
+### Default theme: System Blue ("Glass Window" style, chosen 2026-12-03)
+Near-black background with a faint blueprint grid, "System windows" with cut corners and a thin
+glowing outline, a monospace readout font (JetBrains Mono) for labels and numbers, a clean body
+font (Exo 2), and panels that slide in like holograms. A full-screen "System notice" announces
+each day's quests after the morning check-in.
 
 **Stat accent colors**
 
@@ -66,7 +67,14 @@ violet-and-black theme. It is earned once and kept forever.
 
 ## 4. Home screen
 
-A human body diagram with the Player's stats shown around it:
+Player window (name, rank, level, segmented XP bar, streak, Gold, mood), the stats picture, and a
+daily quest panel where the next quests can be checked off.
+
+**Stats picture (default): stat radar.** The 8 stats as a glowing radar chart around the
+Player's level, with a dashed outline showing the stat level the next rank gate needs.
+
+**Body Scan (Shop cosmetic, 500 Gold):** a holographic wireframe body with each stat pinned where
+it trains. Once bought, Home has a Radar / Body scan switch. Stat placement:
 
 - **Mind, around the head:** INT, SPR, CHA
 - **Body, on the figure:** STR (arms and chest), VIT (heart), END (legs)
@@ -183,6 +191,8 @@ pantry alerts. Grocery spending connects to the budget.
 
 - **Loot drops:** Streak Shield, Double XP Scroll, Cheat Meal Pass.
 - **Gold** currency and the **System Shop** (items, cosmetic themes, body diagram effects).
+  Already live: quests pay 1 Gold per 5 XP, the daily clear bonus pays double, and the Shop sells
+  the Body Scan.
 - **Real-life rewards** the Player sets, tied to milestones and tracked in the budget.
 - Body diagram glow, aura and frame upgrades by rank.
 - Level-up animations and sounds, Quest Complete screens.
@@ -228,6 +238,10 @@ type, hourly wage, expected weekly hours, pay schedule, state, savings goal and 
 - Daily quests: standard + equal number of mental, adapted to mood, custom quests, penalties.
 - XP, Player level, stat levels, rank gates, level-up and rank-up screens.
 - Settings: edit profile, quests per day, sick-day cap, unlock mode, backup export/import, reset.
+
+### Round 1.5: New look (follow-up PR)
+Glass Window restyle, stat radar on Home, full-screen daily quest notice, Ascension theme (earned
+at rank S and level 100, with a preview button), Gold from quests, a Shop tab, and the Body Scan.
 
 ### Round 2: Money
 Budget and limits, hours log, paycheck and tax preview (federal + Michigan first, all states
