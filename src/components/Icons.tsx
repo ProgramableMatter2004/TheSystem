@@ -28,3 +28,9 @@ export const IconSettings = () => (
     <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
   </svg>
 )
+export const IconShop = () => (
+  <svg {...common}>
+    <path d="M4 8h16l-1.5 12h-13z" />
+    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+  </svg>
+)

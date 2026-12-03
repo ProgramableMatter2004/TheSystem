@@ -173,3 +173,10 @@
 @keyframes ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .celebrate-title { font-size: 2rem; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 18px var(--glow); }
 .celebrate-num { font-size: 5rem; font-weight: 700; line-height: 1; color: var(--text-strong); text-shadow: 0 0 30px var(--glow); }
+
+/* ----- Body Scan (shop cosmetic) ----- */
+.scan-beam { animation: scan-sweep 4s ease-in-out infinite; }
+@keyframes scan-sweep { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(340px); opacity: 0; } }
+.scan-outline { filter: drop-shadow(0 0 4px var(--glow)); }
+.scan-ring { transform-origin: 170px 366px; animation: pulse-ring 3s ease-in-out infinite; }
+@keyframes pulse-ring { 50% { opacity: 0.3; } }

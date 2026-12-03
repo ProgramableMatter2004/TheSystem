@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { levelFromXp, rankFromProgress, statLevelFromXp, totalXpForLevel } from '../progression'
 import { generateQuests, settlePastDays } from '../daily'
-import { checkIn, completeAwakening, grantXp, newGame, toggleQuest } from '../../state/actions'
+import { buyItem, checkIn, completeAwakening, grantXp, newGame, toggleQuest } from '../../state/actions'
 import type { GameState, Profile, StatKey } from '../types'
 import { addDays } from '../dates'
 
@@ -113,5 +113,22 @@ describe('ascension', () => {
     expect(s.ascended).toBe(true)
     s = grantXp(s, -totalXpForLevel(100), ['DIS'])
     expect(s.ascended).toBe(true)
+  })
+})
+
+describe('gold and the shop', () => {
+  it('quests pay gold, and un-checking takes it back', () => {
+    let s = checkIn(started(), DAY, { mood: 3, tags: [], condition: 'normal' })
+    const uid = s.days[DAY].quests[0].uid
+    s = toggleQuest(s, DAY, uid)
+    expect(s.gold).toBeGreaterThan(0)
+    s = toggleQuest(s, DAY, uid)
+    expect(s.gold).toBe(0)
+  })
+  it('buys an item only with enough gold', () => {
+    expect(buyItem({ ...started(), gold: 100 }, 'body-scan').owned).toEqual([])
+    const s = buyItem({ ...started(), gold: 600 }, 'body-scan')
+    expect(s.owned).toEqual(['body-scan'])
+    expect(s.gold).toBe(100)
   })
 })

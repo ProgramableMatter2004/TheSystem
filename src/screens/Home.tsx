@@ -1,8 +1,9 @@
 // The Status screen: player window, stat radar, and today's quests at a glance.
 import { Panel, RankBadge, Segments } from '../components/ui'
 import { StatRadar } from '../components/StatRadar'
+import { BodyScan } from '../components/BodyScan'
 import { useGame } from '../state/GameContext'
-import { toggleQuest } from '../state/actions'
+import { toggleQuest, updateSettings } from '../state/actions'
 import { levelFromXp, nextGate, statLevelFromXp } from '../game/progression'
 import { STATS, STAT_KEYS } from '../game/stats'
 import { MOOD_LABELS, isCleared, xpMultiplier } from '../game/daily'
@@ -21,6 +22,8 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') =>
   const dayNumber = daysBetween(dateKey(new Date(state.createdAt)), today) + 1
   const levels = Object.fromEntries(STAT_KEYS.map((k) => [k, statLevelFromXp(state.statXp[k]).level])) as Record<StatKey, number>
   const gate = nextGate(state.rank)
+  const ownsBody = state.owned.includes('body-scan')
+  const showBody = ownsBody && state.settings.homeView === 'body'
   // Next few quests still to do (penalties first).
   const upNext = day?.quests.filter((q) => !q.done).slice(0, 3) ?? []
 
@@ -53,7 +56,7 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') =>
             Streak <b>{state.streak}</b>
           </span>
           <span>
-            Best <b>{state.bestStreak}</b>
+            Gold <b style={{ color: 'var(--gold)' }}>{state.gold.toLocaleString()}</b>
           </span>
           <span>
             Mood <b style={{ color: 'var(--ok)' }}>{day?.mood ? MOOD_LABELS[day.mood] : '-'}</b>
@@ -62,7 +65,21 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') =>
       </Panel>
 
       <Panel title="Stats" aside={gate ? `Rank ${gate.rank} gate: all ${gate.minStat}+` : 'All gates cleared'}>
-        <StatRadar levels={levels} level={lv.level} progress={lv.progress} gateStat={gate?.minStat ?? null} onClick={() => goTo('stats')} />
+        {showBody ? (
+          <BodyScan levels={levels} onClick={() => goTo('stats')} />
+        ) : (
+          <StatRadar levels={levels} level={lv.level} progress={lv.progress} gateStat={gate?.minStat ?? null} onClick={() => goTo('stats')} />
+        )}
+        {ownsBody && (
+          <div className="chips" style={{ justifyContent: 'center', marginTop: 8 }}>
+            <button className={`chip ${!showBody ? 'on' : ''}`} onClick={() => update((s) => updateSettings(s, { homeView: 'radar' }))}>
+              Radar
+            </button>
+            <button className={`chip ${showBody ? 'on' : ''}`} onClick={() => update((s) => updateSettings(s, { homeView: 'body' }))}>
+              Body scan
+            </button>
+          </div>
+        )}
       </Panel>
 
       <Panel title="Daily quest" aside={day ? <span style={{ color: isCleared(day) ? 'var(--ok)' : undefined }}>{done} / {total}</span> : undefined}>

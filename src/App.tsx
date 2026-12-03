@@ -9,14 +9,16 @@ import { Settings } from './screens/Settings'
 import { CheckIn } from './screens/CheckIn'
 import { QuestAlert } from './screens/QuestAlert'
 import { Celebration } from './components/Celebration'
-import { IconQuests, IconSettings, IconStats, IconStatus } from './components/Icons'
+import { IconQuests, IconSettings, IconShop, IconStats, IconStatus } from './components/Icons'
+import { Shop } from './screens/Shop'
 
-type Tab = 'home' | 'quests' | 'stats' | 'settings'
+type Tab = 'home' | 'quests' | 'stats' | 'shop' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string; Icon: () => React.JSX.Element }> = [
   { id: 'home', label: 'STATUS', Icon: IconStatus },
   { id: 'quests', label: 'QUESTS', Icon: IconQuests },
   { id: 'stats', label: 'STATS', Icon: IconStats },
+  { id: 'shop', label: 'SHOP', Icon: IconShop },
   { id: 'settings', label: 'SYSTEM', Icon: IconSettings },
 ]
 
@@ -43,6 +45,7 @@ function Shell() {
         {tab === 'home' && <Home goTo={go} openCheckIn={openCheckIn} />}
         {tab === 'quests' && <Quests openCheckIn={openCheckIn} />}
         {tab === 'stats' && <Stats />}
+        {tab === 'shop' && <Shop />}
         {tab === 'settings' && <Settings />}
       </main>
 

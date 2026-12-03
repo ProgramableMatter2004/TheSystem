@@ -47,6 +47,8 @@ export function migrate(data: unknown): GameState {
     pendingPenalties: d.pendingPenalties ?? [],
     lastSeenDate: d.lastSeenDate ?? null,
     ascended: d.ascended ?? false,
+    gold: d.gold ?? 0,
+    owned: d.owned ?? [],
   } as GameState
 }
 
