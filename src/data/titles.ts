@@ -61,6 +61,34 @@ export const TITLES: TitleDef[] = [
     perk: { stat: 'VIT', pct: 10 },
     check: (s) => s.food.claimed.filter((k) => k.startsWith('cook:')).length >= 10,
   },
+  {
+    id: 'clean-slate',
+    name: 'Clean Slate',
+    how: 'Finish 30 Days Clean',
+    perk: { stat: 'VIT', pct: 15 },
+    check: (s) => s.adventure.challenges.some((c) => c.defId === 'no-junk-30' && c.status === 'done'),
+  },
+  {
+    id: 'seventy-five',
+    name: 'The Seventy-Five',
+    how: 'Finish the 75-Day Run',
+    perk: { stat: 'DIS', pct: 20 },
+    check: (s) => s.adventure.challenges.some((c) => c.defId === 'discipline-75' && c.status === 'done'),
+  },
+  {
+    id: 'boss-hunter',
+    name: 'Boss Hunter',
+    how: 'Defeat 3 monthly bosses',
+    perk: { stat: 'ALL', pct: 5 },
+    check: (s) => Object.values(s.adventure.bosses).filter((b) => b === 'defeated').length >= 3,
+  },
+  {
+    id: 'delver',
+    name: 'Gate Delver',
+    how: 'Clear 3 dungeons',
+    perk: { stat: 'ALL', pct: 4 },
+    check: (s) => s.adventure.dungeons.filter((d) => d.status === 'cleared').length >= 3,
+  },
   // Hidden: you only find out these exist by earning them.
   {
     id: 'night-owl-reformed',

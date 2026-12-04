@@ -305,6 +305,30 @@ sections: Loot, Looks, Titles, Real rewards.
   a savings goal). It unlocks by itself; claiming it logs the cost as spending in the budget.
 - Pop-up System notices announce loot, titles and unlocks.
 
-Part 2: random encounters, weekly events, dungeons, boss battles, seasons, big challenges,
-weekly recap, Records trophy room, hidden achievements. (The gradual unlock path stays pinned for
-the public launch.)
+Part 2 (built): the QUESTS tab has four sections: Daily, Adventures, Recap, Records. STATUS shows
+an Adventure panel (event, boss HP, dungeon) and any waiting encounter. Rules in
+`src/game/adventure.ts`, content in `src/data/adventure.ts`, saved under `GameState.adventure`.
+- **Random encounters:** 8 to 15 a month on random days, each appearing at a random hour between
+  9 AM and 8 PM, from the approved list. Done pays 10-20 XP, Skip costs nothing, unanswered ones
+  fade at midnight.
+- **Weekly events** (Monday to Sunday): one stat gets +25% XP all week (Iron Week, Library Week,
+  Market Week...), plus 150 Gold for earning a set amount of that stat's XP.
+- **Seasons:** Bulk (Dec-Feb, +10% STR/VIT), Bloom (Mar-May, SPR/CHA), Shred (Jun-Aug, END/DIS),
+  Harvest (Sep-Nov, INT/WLT). Clearing 30 days in a season earns its trophy (+300 Gold).
+- **Monthly boss:** every XP earned that month is damage, the boss's weak stat hits double (HP
+  2,400-2,800, about 17 solid days). Defeat it for +200 XP, 400 Gold and a Double XP Scroll; if it
+  survives it escapes with no penalty.
+- **Dungeons:** 3 to 5 day runs with one rule a day (Iron Crypt, Ember Trail, Protein Mines, Sleep
+  Sanctum, Quiet Halls, Ledger Vault, Clockwork Spire), checked from real logs. Clear = XP, Gold and
+  a Streak Shield. A missed day collapses it. One at a time.
+- **Big challenges:** 30 Days Clean (tick each day; a done no-junk quest or Cheat Meal Pass counts),
+  the 75-Day Run (clear every quest; sick days pause it), A Book a Month (40 INT XP per book, 12
+  books). Finishing one unlocks a title.
+- **Weekly recap:** XP and XP by stat (from week snapshots), days cleared, quests, mood chart,
+  average mood and most common tags, workouts, average sleep, spending, encounters; this week and
+  last week. **Weekly goal:** pick one (clear days, XP, workouts, check-ins, sleep nights) for +50
+  DIS XP and 100 Gold.
+- **Records:** personal records, 20 achievements (7 hidden as ??? until earned, 50 Gold each) and
+  season trophies. New titles: Clean Slate, The Seventy-Five, Boss Hunter, Gate Delver.
+
+(The gradual unlock path stays pinned for the public launch.)

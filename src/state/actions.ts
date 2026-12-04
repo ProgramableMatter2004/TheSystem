@@ -14,6 +14,7 @@ import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
 import { clearDayLoot, newRewards, xpBoost } from '../game/rewards'
 import { COSMETICS } from '../data/cosmetics'
+import { newAdventure } from '../game/adventure'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
 export const DAILY_CLEAR_XP = 25 // DIS XP for clearing every quest
@@ -53,6 +54,7 @@ export function newGame(now = new Date()): GameState {
     body: newBody(),
     food: newFood(),
     rewards: newRewards(),
+    adventure: newAdventure(),
   }
 }
 

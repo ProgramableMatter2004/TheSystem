@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { GameProvider, useGame } from './state/GameContext'
 import { Awakening } from './screens/Awakening'
 import { Home } from './screens/Home'
-import { Quests } from './screens/Quests'
+import { Quests, type QuestSection } from './screens/Quests'
 import { Stats } from './screens/Stats'
 import { Settings } from './screens/Settings'
 import { CheckIn } from './screens/CheckIn'
@@ -32,14 +32,16 @@ const TABS: Array<{ id: Tab; label: string; Icon: () => React.JSX.Element }> = [
 function Shell() {
   const { state, today } = useGame()
   const [tab, setTab] = useState<Tab>('home')
+  const [questStart, setQuestStart] = useState<QuestSection>('daily') // which QUESTS section opens
   const [checkInOpen, setCheckInOpen] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false) // the "new daily quest" notice
   const [laterOn, setLaterOn] = useState<string | null>(null) // day the Player tapped "Later"
 
   if (!state.profile) return <Awakening />
 
-  const go = (t: Tab) => {
-    setTab(t)
+  const go = (t: Tab | 'adventures') => {
+    setQuestStart(t === 'adventures' ? 'adventures' : 'daily')
+    setTab(t === 'adventures' ? 'quests' : t)
     window.scrollTo(0, 0)
   }
   const openCheckIn = () => setCheckInOpen(true)
@@ -50,7 +52,7 @@ function Shell() {
     <>
       <main className="app" key={tab}>
         {tab === 'home' && <Home goTo={go} openCheckIn={openCheckIn} />}
-        {tab === 'quests' && <Quests openCheckIn={openCheckIn} />}
+        {tab === 'quests' && <Quests openCheckIn={openCheckIn} start={questStart} />}
         {tab === 'body' && <Body />}
         {tab === 'fuel' && <Fuel />}
         {tab === 'money' && <Money />}

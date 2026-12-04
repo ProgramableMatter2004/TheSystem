@@ -6,6 +6,7 @@ import { TITLES, titleById } from '../data/titles'
 import { COSMETICS, SLOT_DEFAULT } from '../data/cosmetics'
 import { levelFromXp, RANK_ORDER, statLevelFromXp } from './progression'
 import { seededRandom } from './random'
+import { adventureBoost } from './adventure'
 
 export interface LootInfo {
   id: LootId
@@ -70,7 +71,8 @@ export function notify(s: GameState, n: Omit<Notice, 'id'>): GameState {
 }
 
 /**
- * How much to multiply positive XP by: the active title's perk, and x2 on a Double XP day.
+ * How much to multiply positive XP by: the active title's perk, x2 on a Double XP day, the
+ * weekly event and the season.
  * A title perk counts when the XP feeds the perk's stat.
  */
 export function xpBoost(s: GameState, stats: StatKey[], today: string): number {
@@ -78,6 +80,8 @@ export function xpBoost(s: GameState, stats: StatKey[], today: string): number {
   const perk = titleById(s.rewards.activeTitle)?.perk
   if (perk && (perk.stat === 'ALL' || stats.includes(perk.stat))) mult *= 1 + perk.pct / 100
   if (s.rewards.doubleXpDate === today) mult *= 2
+  // This week's event and the current season (game/adventure.ts).
+  mult *= adventureBoost(stats, today)
   return mult
 }
 
