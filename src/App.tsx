@@ -9,17 +9,21 @@ import { Settings } from './screens/Settings'
 import { CheckIn } from './screens/CheckIn'
 import { QuestAlert } from './screens/QuestAlert'
 import { Celebration } from './components/Celebration'
-import { IconMoney, IconQuests, IconSettings, IconShop, IconStats, IconStatus } from './components/Icons'
+import { IconBody, IconFuel, IconMoney, IconQuests, IconSettings, IconShop, IconStatus } from './components/Icons'
 import { Money } from './screens/Money'
 import { Shop } from './screens/Shop'
+import { Body } from './screens/Body'
+import { Fuel } from './screens/Fuel'
 
-type Tab = 'home' | 'quests' | 'money' | 'stats' | 'shop' | 'settings'
+type Tab = 'home' | 'quests' | 'body' | 'fuel' | 'money' | 'stats' | 'shop' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string; Icon: () => React.JSX.Element }> = [
   { id: 'home', label: 'STATUS', Icon: IconStatus },
   { id: 'quests', label: 'QUESTS', Icon: IconQuests },
+  { id: 'body', label: 'BODY', Icon: IconBody },
+  { id: 'fuel', label: 'FUEL', Icon: IconFuel },
   { id: 'money', label: 'MONEY', Icon: IconMoney },
-  { id: 'stats', label: 'STATS', Icon: IconStats },
+  // STATS has no tab of its own any more (7 tabs is the most that fit): tap the stat radar on STATUS.
   { id: 'shop', label: 'SHOP', Icon: IconShop },
   { id: 'settings', label: 'SYSTEM', Icon: IconSettings },
 ]
@@ -46,6 +50,8 @@ function Shell() {
       <main className="app" key={tab}>
         {tab === 'home' && <Home goTo={go} openCheckIn={openCheckIn} />}
         {tab === 'quests' && <Quests openCheckIn={openCheckIn} />}
+        {tab === 'body' && <Body />}
+        {tab === 'fuel' && <Fuel />}
         {tab === 'money' && <Money />}
         {tab === 'stats' && <Stats />}
         {tab === 'shop' && <Shop />}

@@ -262,9 +262,24 @@ at rank S and level 100, with a preview button), Gold from quests, a Shop tab, a
 Budget and limits, hours log, paycheck and tax preview (federal + Michigan first, all states
 later), overtime suggestions, savings goals, bill reminders, debt tracker. Feeds WLT.
 
-### Round 3: Body and food
-Fitness logging and routines, body stats and progress photos, sleep, meals and macros, recipes,
-pantry, costs per workout and meal. Feeds STR, END, VIT.
+### Round 3: Body and food (built)
+Two new tabs. STATS moved off the tab bar (tap the stat radar on STATUS) so 7 tabs fit.
+- BODY: workouts (sets/reps/weight with tick-off sets, cardio minutes and distance), routines
+  library (6 starters + your own), weights pre-filled from last time, records (estimated 1-rep
+  max), history, cost per workout from gym membership. Body stats: weight, body fat,
+  measurements, 90-day trend, goal progress, progress photos (IndexedDB on the phone, included in
+  backups). Sleep: one-tap bed/wake or manual times, age-based range (adults 7-9 h), target +30
+  min after hard training and +30 while bulking, score (70 length + 30 bedtime), weekly sleep
+  debt, an "earlier bedtime" quest the morning after a short night.
+- FUEL: food log vs macro targets, food XP allotment (40 VIT/day: 5 per meal slot, 10 protein,
+  10 calories on target checked next morning), one-tap saved foods, optional Open Food Facts
+  search (only the search words leave the phone), eating out can log to the budget. Recipes with
+  cost and macros per serving from ingredient prices, exact-match "what can I make", cook = pantry
+  deducted + servings logged + leftovers, price filters. Pantry with restock (updates price,
+  can log Groceries spending), expiring alerts, leftovers that expire after N days.
+- XP: lifting +30 STR, cardio +20 END (once a day), each new record +15 STR, weigh-in +5 VIT,
+  measurements/photo +10 VIT a week, +50 VIT per 25% to goal weight, sleep 5-15 VIT, cooking at
+  home +10 WLT/VIT. Matching daily quests auto-complete (lifting, cardio, walk, 5K, protein, cook).
 
 ### Round 4: Rewards and variety
 Gold, System Shop, loot, cosmetic themes including Ascension, titles, random encounters, events,

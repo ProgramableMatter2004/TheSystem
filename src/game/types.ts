@@ -119,6 +119,10 @@ export interface GameState {
   lastSeenDate: string | null
   /** Everything in the Money tab (round 2). */
   money: MoneyState
+  /** Training, body stats and sleep (round 3). */
+  body: BodyState
+  /** Meals, recipes, pantry and leftovers (round 3). */
+  food: FoodState
 }
 
 // ===== Money (round 2) =====
@@ -231,5 +235,173 @@ export interface MoneyState {
   debtExtra: number
   debtStrategy: 'avalanche' | 'snowball'
   /** Keys of WLT rewards already paid out, so nothing can be farmed twice. */
+  claimed: string[]
+}
+
+// ===== Body (round 3) =====
+// Weights are pounds, distances are miles, times of day are 'HH:MM' (24-hour).
+
+export type ExerciseKind = 'strength' | 'cardio'
+
+/** One set: weight (0 for bodyweight) and reps. */
+export interface WorkoutSet {
+  weight: number
+  reps: number
+  /** Ticked off during a workout. Missing on saved history (everything saved was done). */
+  done?: boolean
+}
+
+/** One exercise inside a workout. Strength uses sets; cardio uses minutes and distance. */
+export interface WorkoutEntry {
+  exercise: string
+  kind: ExerciseKind
+  sets: WorkoutSet[]
+  minutes: number
+  distance: number
+}
+
+export interface Workout {
+  id: string
+  date: string
+  name: string
+  entries: WorkoutEntry[]
+  /** How long the whole session took. */
+  minutes: number
+  /** Extra cost for this session only (day pass, class fee). Membership is counted separately. */
+  cost: number
+}
+
+/** A saved workout template in the routines library. */
+export interface Routine {
+  id: string
+  name: string
+  entries: WorkoutEntry[]
+  builtIn?: boolean
+}
+
+export type MeasureKey = 'chest' | 'waist' | 'hips' | 'arms' | 'thighs' | 'neck'
+
+/** One weigh-in / measurement day. Every number is optional (0 = not measured). */
+export interface BodyLog {
+  date: string
+  weight: number
+  bodyFat: number // percent
+  measures: Partial<Record<MeasureKey, number>> // inches
+}
+
+/** A progress photo. The picture itself is stored separately in the phone's photo store (IndexedDB). */
+export interface ProgressPhoto {
+  id: string
+  date: string
+  note: string
+}
+
+/** One night of sleep, filed under the morning you woke up. */
+export interface SleepLog {
+  date: string
+  bed: string // 'HH:MM'
+  wake: string // 'HH:MM'
+  hours: number
+}
+
+export interface BodyState {
+  workouts: Workout[]
+  routines: Routine[]
+  /** A workout in progress. Saved as you go so nothing is lost if the app closes at the gym. */
+  active: Workout | null
+  /** Monthly gym membership, for the cost-per-workout readout. */
+  gymMonthly: number
+  logs: BodyLog[]
+  photos: ProgressPhoto[]
+  /** Weight when body tracking started, for goal progress. */
+  startWeight: number
+  sleep: SleepLog[]
+  /** Set by the one-tap "Going to bed" button. ISO time. */
+  sleepStarted: string | null
+  targetBed: string
+  targetWake: string
+  /** Keys of rewards already paid out (same idea as Money). */
+  claimed: string[]
+}
+
+// ===== Food (round 3) =====
+
+export interface Macros {
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+}
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export type FoodSource = 'home' | 'out' | 'leftover' | 'packaged'
+
+/** One thing eaten. Macros and cost are the totals for what was eaten (already times servings). */
+export interface FoodEntry extends Macros {
+  id: string
+  date: string
+  meal: MealSlot
+  name: string
+  servings: number
+  cost: number
+  source: FoodSource
+  recipeId?: string
+}
+
+/** A food saved for one-tap logging. Macros and cost are per serving. */
+export interface SavedFood extends Macros {
+  id: string
+  name: string
+  cost: number
+  source: FoodSource
+}
+
+/**
+ * An ingredient the Player buys. It doubles as the pantry entry: `stock` is how much is on hand.
+ * Everything is counted in one unit the Player picks ('each', 'cup', '100 g', 'slice'...),
+ * so there is no unit converting. Price and macros are per one unit.
+ */
+export interface Ingredient extends Macros {
+  id: string
+  name: string
+  unit: string
+  price: number // per unit, updated every time it's bought
+  stock: number
+  /** Use-by date of what's on hand. Empty = doesn't spoil soon. */
+  expires: string
+}
+
+export interface RecipeItem {
+  ingredientId: string
+  qty: number // in the ingredient's unit
+}
+
+export interface Recipe {
+  id: string
+  name: string
+  servings: number
+  items: RecipeItem[]
+  steps: string
+}
+
+/** Cooked food still in the fridge. Macros and cost are per serving. */
+export interface Leftover extends Macros {
+  id: string
+  recipeId: string
+  name: string
+  servings: number
+  cost: number
+  cooked: string
+  expires: string
+}
+
+export interface FoodState {
+  entries: FoodEntry[]
+  saved: SavedFood[]
+  ingredients: Ingredient[]
+  recipes: Recipe[]
+  leftovers: Leftover[]
+  /** Days leftovers keep in the fridge. */
+  leftoverDays: number
   claimed: string[]
 }

@@ -41,3 +41,14 @@ export const IconMoney = () => (
     <path d="M6.5 9.5v5M17.5 9.5v5" />
   </svg>
 )
+export const IconBody = () => (
+  <svg {...common}>
+    <path d="M3 9v6M21 9v6M6 6.5v11M18 6.5v11M6 12h12" />
+  </svg>
+)
+export const IconFuel = () => (
+  <svg {...common}>
+    <path d="M12 3c3 3.5 6 6.6 6 10.2A6 6 0 0 1 6 13.2C6 9.6 9 6.5 12 3z" />
+    <path d="M12 11c1.3 1.5 2.4 2.7 2.4 4a2.4 2.4 0 0 1-4.8 0c0-1.3 1.1-2.5 2.4-4z" />
+  </svg>
+)

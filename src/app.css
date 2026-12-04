@@ -218,3 +218,53 @@
 .week-day.future { border-style: dashed; }
 .week-day.today .mono { color: var(--accent-text); }
 .week-day.on { border-color: var(--glow); box-shadow: 0 0 10px var(--glow-soft) inset; }
+
+/* ----- Body & Fuel (round 3) ----- */
+.mini {
+  background: rgba(2, 6, 12, 0.7);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 9px 8px;
+  font-size: 1rem; /* 16px stops iPhone zooming on focus */
+  font-family: var(--font-mono);
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+.mini:focus { border-color: var(--glow); box-shadow: 0 0 10px var(--glow-soft); }
+.mini-label { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-faint); letter-spacing: 0.14em; text-transform: uppercase; margin: 4px 0 6px; }
+.macro-inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.macro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.macro-grid .money-line { flex-direction: column; gap: 2px; align-items: flex-start; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.check { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 0.95rem; color: var(--text-dim); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--glow); }
+.field textarea { background: rgba(2, 6, 12, 0.7); border: 1px solid var(--edge); border-radius: 0; padding: 11px 12px; font-size: 1rem; outline: none; width: 100%; resize: vertical; font-family: inherit; color: inherit; }
+
+.set-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.set-row.head { font-size: 0.62rem; letter-spacing: 0.14em; color: var(--text-faint); margin-bottom: 4px; }
+.set-tick { height: 40px; background: transparent; border: 1px solid var(--edge); color: var(--text-faint); cursor: pointer; font-size: 0.9rem; }
+.set-row.done .set-tick { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 40%, transparent); }
+.set-row .chip { padding: 8px 0; text-align: center; }
+
+.spark { display: block; width: 100%; height: 70px; overflow: visible; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.photo { position: relative; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--edge); background: rgba(2, 6, 12, 0.7); overflow: hidden; cursor: pointer; display: grid; place-items: center; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .mono { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.6rem; letter-spacing: 0.1em; padding: 3px 0; background: rgba(0, 0, 0, 0.6); color: var(--text-strong); }
+.photo-view { position: relative; z-index: 1; width: 100%; max-width: 480px; }
+.photo-view img { width: 100%; max-height: 75dvh; object-fit: contain; border: 1px solid var(--edge); display: block; background: #000; }
+
+.sleep-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.sleep-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sleep-col .mono { font-size: 0.62rem; }
+.sleep-track { position: relative; width: 100%; height: 90px; background: color-mix(in srgb, var(--glow) 6%, transparent); border: 1px solid var(--line); }
+.sleep-fill { position: absolute; left: 3px; right: 3px; bottom: 0; box-shadow: 0 0 6px currentColor; opacity: 0.85; }
+.sleep-need { position: absolute; left: -2px; right: -2px; height: 0; border-top: 1px dashed var(--text-faint); z-index: 1; }
+
+.search-box { border: 1px dashed var(--edge); padding: 12px; margin-bottom: 12px; }
+.search-box .tap-panel.money-row { display: flex; }
+.recipe { border: 1px solid var(--line); padding: 12px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.stock { display: flex; align-items: center; gap: 6px; flex: none; }
+.stock .chip { padding: 6px 11px; }
+.stock .mono { min-width: 56px; text-align: center; font-size: 0.85rem; }
