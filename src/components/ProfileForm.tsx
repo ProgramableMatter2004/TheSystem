@@ -109,8 +109,8 @@ export function ProfileForm({ profile: p, onChange, sections }: Props) {
           <NumberField label="Savings goal" suffix="$" value={p.savingsGoal} onChange={(n) => set('savingsGoal', n)} />
           {gross > 0 && (
             <p className="hint">
-              About <b style={{ color: 'var(--stat-wlt)' }}>${gross.toFixed(2)}</b> per paycheck before taxes. Full take-home
-              estimates with taxes arrive with the Money update.
+              About <b style={{ color: 'var(--stat-wlt)' }}>${gross.toFixed(2)}</b> per paycheck before taxes. See your take-home after
+              taxes in the MONEY tab.
             </p>
           )}
         </div>
