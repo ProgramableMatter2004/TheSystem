@@ -1,7 +1,7 @@
 // The full-screen "new daily quest" notice shown right after the morning check-in.
 import { Panel } from '../components/ui'
 import { useGame } from '../state/GameContext'
-import { DAILY_CLEAR_XP } from '../state/actions'
+import { DAILY_CLEAR_XP, questAward } from '../state/actions'
 import { MOOD_LABELS, xpMultiplier } from '../game/daily'
 import { STATS } from '../game/stats'
 import type { QuestInstance } from '../game/types'
@@ -34,7 +34,7 @@ export function QuestAlert({ onAccept }: { onAccept: () => void }) {
   const day = state.days[today]
   if (!day) return null
   const mult = xpMultiplier(day.condition)
-  const reward = day.quests.reduce((sum, q) => sum + Math.max(1, Math.round(q.xp * mult)), 0) + Math.round(DAILY_CLEAR_XP * mult)
+  const reward = day.quests.reduce((sum, q) => sum + questAward(state, today, q), 0) + Math.round(DAILY_CLEAR_XP * mult)
   const sections: Array<[string, QuestInstance[]]> = [
     ['Penalty', day.quests.filter((q) => q.kind === 'penalty')],
     ['Body & life', day.quests.filter((q) => q.kind === 'standard')],

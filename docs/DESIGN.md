@@ -282,5 +282,29 @@ Two new tabs. STATS moved off the tab bar (tap the stat radar on STATUS) so 7 ta
   home +10 WLT/VIT. Matching daily quests auto-complete (lifting, cardio, walk, 5K, protein, cook).
 
 ### Round 4: Rewards and variety
-Gold, System Shop, loot, cosmetic themes including Ascension, titles, random encounters, events,
-dungeons, boss battles, seasons, weekly recap, records, big challenges, the gradual unlock path.
+Part 1 (built): loot, titles, themes and cosmetics, real-life rewards. The SHOP tab has four
+sections: Loot, Looks, Titles, Real rewards.
+- **Loot:** Streak Shield (300 Gold; used by itself on a missed day, streak survives, penalty still
+  comes), Double XP Scroll (250; all XP doubled for the rest of the day), Cheat Meal Pass (150;
+  calorie check counts as on target, no-junk / no-soda / calorie quests completed). Drops: 40%
+  chance on a daily clear (seeded per day, so no re-rolling), a Streak Shield every 7 streak days,
+  a Double XP Scroll every 5 levels.
+- **Titles:** 20 titles, one worn at a time, with XP perks: one per stat at stat level 5 (+10%,
+  e.g. Iron Wallet = +10% WLT), streak titles (Seven Suns, Unbroken), rank titles (Gatebreaker,
+  High Gate, Apex), Debt Slayer, Iron Regular, Home Chef, and three hidden ones. Defined in
+  `src/data/titles.ts`.
+- **Themes:** Crimson Gate, Frost Monarch, Shadow, Verdant (900), Golden Sovereign, Neon Arcade
+  (1200), Daybreak light (900). Earned only: Ascension, Starfall (rank S), Eclipse (100-day best
+  streak). Colors in `src/cosmetics.css`, list in `src/data/cosmetics.ts`.
+- **Small cosmetics:** auras around the stats picture (Ember, Tide, Storm, Prism; earned-only Crown
+  of Eight), plus a free rank glow that brightens each rank; window frames (Double line,
+  Targeting brackets, Circuit trace); rank badges (Hex plate, Crest, Diamond; earned-only
+  Veteran); level-up packs (Classic, Shatter, Surge, Bloom) with sounds made by the phone
+  (Web Audio, no files), and a sound on/off switch.
+- **Real-life rewards:** the Player sets a treat and a milestone (level, streak, rank, stat level or
+  a savings goal). It unlocks by itself; claiming it logs the cost as spending in the budget.
+- Pop-up System notices announce loot, titles and unlocks.
+
+Part 2: random encounters, weekly events, dungeons, boss battles, seasons, big challenges,
+weekly recap, Records trophy room, hidden achievements. (The gradual unlock path stays pinned for
+the public launch.)

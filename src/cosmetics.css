@@ -1,0 +1,198 @@
+/* ===== Cosmetics (round 4) =====
+   Themes, auras, window frames, rank badges and level-up effects.
+   The app sets data-theme / data-frame / data-badge / data-aura / data-rank on <html>
+   (see GameContext.tsx), and these rules restyle everything from there. */
+
+/* ----- Themes: each only swaps the color variables from theme.css ----- */
+:root[data-theme='crimson'] {
+  --bg: #0a0204; --bg-top: #3a0a12; --bg-mid: #12040a;
+  --panel: rgba(26, 6, 10, 0.93);
+  --edge: rgba(255, 110, 120, 0.35); --edge-hi: rgba(255, 90, 100, 0.95); --edge-lo: rgba(200, 30, 50, 0.3);
+  --line: rgba(255, 110, 120, 0.15); --grid: rgba(255, 80, 90, 0.05);
+  --glow: #ff4d5e; --glow-soft: rgba(255, 60, 80, 0.3); --accent-text: #ff8a8a;
+  --text: #ffe4e6; --text-strong: #fff6f7; --text-dim: #d6a3a8; --text-faint: #b8878c;
+}
+:root[data-theme='frost'] {
+  --bg: #030812; --bg-top: #16304d; --bg-mid: #06101e;
+  --panel: rgba(10, 22, 38, 0.92);
+  --edge: rgba(200, 235, 255, 0.35); --edge-hi: rgba(225, 245, 255, 0.95); --edge-lo: rgba(140, 200, 240, 0.25);
+  --line: rgba(200, 235, 255, 0.15); --grid: rgba(200, 235, 255, 0.05);
+  --glow: #bfe9ff; --glow-soft: rgba(190, 230, 255, 0.28); --accent-text: #d6f1ff;
+  --text: #e8f6ff; --text-strong: #ffffff; --text-dim: #a9c4d8; --text-faint: #8ea8bc;
+}
+:root[data-theme='shadow'] {
+  --bg: #000000; --bg-top: #1a1a1c; --bg-mid: #060607;
+  --panel: rgba(10, 10, 12, 0.94);
+  --edge: rgba(200, 204, 212, 0.28); --edge-hi: rgba(225, 228, 234, 0.85); --edge-lo: rgba(120, 124, 132, 0.25);
+  --line: rgba(200, 204, 212, 0.12); --grid: rgba(200, 204, 212, 0.035);
+  --glow: #b8bcc4; --glow-soft: rgba(200, 204, 212, 0.18); --accent-text: #d4d7dd;
+  --text: #e2e4e8; --text-strong: #ffffff; --text-dim: #a2a6ad; --text-faint: #8a8e95;
+}
+:root[data-theme='verdant'] {
+  --bg: #020904; --bg-top: #0e3a1c; --bg-mid: #04120a;
+  --panel: rgba(6, 24, 12, 0.93);
+  --edge: rgba(120, 240, 160, 0.33); --edge-hi: rgba(110, 245, 150, 0.92); --edge-lo: rgba(40, 170, 90, 0.28);
+  --line: rgba(120, 240, 160, 0.14); --grid: rgba(110, 230, 150, 0.05);
+  --glow: #5cf08a; --glow-soft: rgba(90, 240, 140, 0.26); --accent-text: #a8f5b8;
+  --text: #e2fbe8; --text-strong: #f5fff7; --text-dim: #9fcaa9; --text-faint: #86ad90;
+}
+:root[data-theme='golden'] {
+  --bg: #070502; --bg-top: #3a2a08; --bg-mid: #120d04;
+  --panel: rgba(22, 16, 6, 0.93);
+  --edge: rgba(255, 210, 110, 0.35); --edge-hi: rgba(255, 215, 110, 0.95); --edge-lo: rgba(190, 140, 30, 0.3);
+  --line: rgba(255, 210, 110, 0.15); --grid: rgba(255, 200, 90, 0.05);
+  --glow: #ffc94d; --glow-soft: rgba(255, 200, 80, 0.28); --accent-text: #ffe39a;
+  --text: #fff3d8; --text-strong: #fffaf0; --text-dim: #d4be92; --text-faint: #b5a079;
+}
+:root[data-theme='neon'] {
+  --bg: #0a0212; --bg-top: #3a0a4a; --bg-mid: #12041c;
+  --panel: rgba(20, 6, 32, 0.92);
+  --edge: rgba(255, 90, 220, 0.38); --edge-hi: rgba(80, 240, 255, 0.95); --edge-lo: rgba(255, 60, 200, 0.4);
+  --line: rgba(255, 90, 220, 0.16); --grid: rgba(80, 240, 255, 0.06);
+  --glow: #ff4fd8; --glow-soft: rgba(255, 80, 220, 0.3); --accent-text: #4ff0ff;
+  --text: #fbe6ff; --text-strong: #ffffff; --text-dim: #c9a3d6; --text-faint: #ad8bbd;
+}
+:root[data-theme='starfall'] {
+  --bg: #02030d; --bg-top: #141a44; --bg-mid: #050720;
+  --panel: rgba(8, 10, 30, 0.92);
+  --edge: rgba(255, 235, 180, 0.33); --edge-hi: rgba(255, 238, 190, 0.95); --edge-lo: rgba(130, 140, 255, 0.3);
+  --line: rgba(255, 235, 180, 0.14); --grid: rgba(255, 235, 180, 0.04);
+  --glow: #ffe9b0; --glow-soft: rgba(255, 230, 170, 0.26); --accent-text: #fff0c8;
+  --text: #eef0ff; --text-strong: #ffffff; --text-dim: #aab0d6; --text-faint: #8e94bd;
+}
+/* Starfall: a slow drift of tiny lights behind everything. */
+:root[data-theme='starfall'] body::after {
+  content: ''; position: fixed; inset: -50% 0 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff6dc, transparent), radial-gradient(1px 1px at 70% 10%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, #ffe9b0, transparent), radial-gradient(1px 1px at 85% 55%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 85%, #ffe9b0, transparent);
+  background-size: 300px 300px;
+  animation: starfall 40s linear infinite; opacity: 0.6;
+}
+@keyframes starfall { to { transform: translateY(50%); } }
+:root[data-theme='eclipse'] {
+  --bg: #050200; --bg-top: #2a1204; --bg-mid: #0c0500;
+  --panel: rgba(14, 7, 2, 0.94);
+  --edge: rgba(255, 150, 60, 0.33); --edge-hi: rgba(255, 140, 40, 0.95); --edge-lo: rgba(160, 60, 10, 0.3);
+  --line: rgba(255, 150, 60, 0.14); --grid: rgba(255, 140, 40, 0.04);
+  --glow: #ff8a2a; --glow-soft: rgba(255, 130, 40, 0.28); --accent-text: #ffc38a;
+  --text: #ffeedd; --text-strong: #fff8f0; --text-dim: #d1a888; --text-faint: #b08c70;
+}
+/* Daybreak: the one light theme. Stat colors get darker so they read on white. */
+:root[data-theme='daybreak'] {
+  --bg: #eef3f9; --bg-top: #ffffff; --bg-mid: #e6edf6;
+  --panel: rgba(255, 255, 255, 0.95);
+  --edge: rgba(31, 111, 209, 0.3); --edge-hi: rgba(31, 111, 209, 0.85); --edge-lo: rgba(31, 111, 209, 0.15);
+  --line: rgba(11, 59, 117, 0.12); --grid: rgba(31, 111, 209, 0.06);
+  --glow: #1f6fd1; --glow-soft: rgba(31, 111, 209, 0.18); --accent-text: #1559ad;
+  --text: #1a2a3d; --text-strong: #07121f; --text-dim: #4a5d74; --text-faint: #5f7088;
+  --danger: #c8283c; --ok: #0d8a63; --gold: #a86f00;
+  --stat-str: #d0283d; --stat-end: #d16a12; --stat-vit: #138a4a; --stat-int: #6a45d6;
+  --stat-spr: #0d8a80; --stat-cha: #c43a86; --stat-dis: #56657a; --stat-wlt: #a86f00;
+  color-scheme: light;
+}
+:root[data-theme='daybreak'] .field input,
+:root[data-theme='daybreak'] .field select,
+:root[data-theme='daybreak'] .field textarea { background: #ffffff; }
+:root[data-theme='daybreak'] .alert-warning { color: var(--danger); }
+:root[data-theme='daybreak'] .quest.done .quest-box { color: #fff; }
+
+/* ----- Window frames ----- */
+:root[data-frame='double'] .panel-inner { box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 5px var(--edge); }
+:root[data-frame='bracket'] .panel-inner { position: relative; }
+:root[data-frame='bracket'] .panel-inner::before,
+:root[data-frame='bracket'] .panel-inner::after {
+  content: ''; position: absolute; width: 16px; height: 16px; pointer-events: none;
+  border: 2px solid var(--glow); filter: drop-shadow(0 0 3px var(--glow));
+}
+:root[data-frame='bracket'] .panel-inner::before { top: 5px; right: 5px; border-left: 0; border-bottom: 0; }
+:root[data-frame='bracket'] .panel-inner::after { bottom: 5px; left: 5px; border-right: 0; border-top: 0; }
+:root[data-frame='circuit'] .panel-inner { position: relative; }
+:root[data-frame='circuit'] .panel-inner::before {
+  content: ''; position: absolute; top: 3px; left: calc(var(--cut) + 6px); right: 10px; height: 1px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--glow) 0 10px, transparent 10px 16px);
+  box-shadow: 0 0 4px var(--glow); background-size: 200% 1px; animation: circuit 6s linear infinite; opacity: 0.8;
+}
+@keyframes circuit { to { background-position: -160px 0; } }
+
+/* ----- Rank badge designs (the badge sets --rc to the rank color) ----- */
+:root[data-badge='hex'] .rank-badge,
+:root[data-badge='shield'] .rank-badge,
+:root[data-badge='diamond'] .rank-badge,
+:root[data-badge='veteran'] .rank-badge {
+  border: 0 !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rc) 35%, transparent), color-mix(in srgb, var(--rc) 8%, transparent));
+  box-shadow: none !important;
+  min-width: 64px;
+}
+:root[data-badge='hex'] .rank-badge { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); padding: 8px 18px; }
+:root[data-badge='shield'] .rank-badge { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); padding: 6px 14px 16px; }
+:root[data-badge='diamond'] .rank-badge { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); padding: 16px 20px; }
+:root[data-badge='veteran'] .rank-badge { clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 50% calc(100% - 8px), 0 100%, 0 10px); padding: 6px 14px 14px; }
+
+/* ----- Auras around the stats picture on STATUS ----- */
+.stats-aura { position: relative; border-radius: 50%; }
+/* Rank glow: brighter every rank (free, automatic). */
+.stats-aura .radar svg { transition: filter 0.6s; }
+:root[data-rank='D'] .stats-aura svg { filter: drop-shadow(0 0 3px var(--glow-soft)); }
+:root[data-rank='C'] .stats-aura svg { filter: drop-shadow(0 0 6px var(--glow-soft)); }
+:root[data-rank='B'] .stats-aura svg { filter: drop-shadow(0 0 9px var(--glow-soft)); }
+:root[data-rank='A'] .stats-aura svg { filter: drop-shadow(0 0 12px var(--glow-soft)) drop-shadow(0 0 2px var(--glow)); }
+:root[data-rank='S'] .stats-aura svg { filter: drop-shadow(0 0 16px var(--glow-soft)) drop-shadow(0 0 4px var(--glow)); }
+.stats-aura::before {
+  content: ''; position: absolute; inset: 8% 12%; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
+}
+:root[data-aura='ember'] .stats-aura::before { opacity: 1; background: radial-gradient(closest-side, rgba(255, 110, 50, 0.28), transparent); animation: aura-breathe 5s ease-in-out infinite; }
+:root[data-aura='tide'] .stats-aura::before { opacity: 1; background: radial-gradient(closest-side, rgba(63, 224, 208, 0.26), transparent); animation: aura-breathe 7s ease-in-out infinite; }
+:root[data-aura='storm'] .stats-aura::before { opacity: 1; background: radial-gradient(closest-side, rgba(200, 225, 255, 0.22), transparent); animation: aura-flicker 4s steps(1) infinite; }
+:root[data-aura='prism'] .stats-aura::before { opacity: 1; background: conic-gradient(from 0deg, #ff6b7a55, #ffa65a55, #5ff09a55, #4fe8d855, #a98bff55, #ff86c455, #ff6b7a55); filter: blur(28px); animation: spin 18s linear infinite; }
+:root[data-aura='crown'] .stats-aura::before {
+  opacity: 1; inset: 2%;
+  background: repeating-conic-gradient(from -22.5deg, color-mix(in srgb, var(--glow) 45%, transparent) 0 3deg, transparent 3deg 45deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%, transparent 100%); mask: radial-gradient(closest-side, transparent 78%, #000 80%, transparent 100%);
+  animation: spin 40s linear infinite;
+}
+.stats-aura > * { position: relative; z-index: 1; }
+@keyframes aura-breathe { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes aura-flicker { 0%, 100% { opacity: 0.6; } 47% { opacity: 1; } 49% { opacity: 0.2; } 51% { opacity: 1; } 80% { opacity: 0.8; } }
+
+/* ----- Level-up effects ----- */
+.fx-shatter .celebrate-ring, .fx-surge .celebrate-ring, .fx-bloom .celebrate-ring { display: none; }
+.fx-shards { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; }
+.fx-shards i {
+  position: absolute; width: 4px; height: 18px; margin: -9px 0 0 -2px; background: var(--glow); box-shadow: 0 0 8px var(--glow);
+  transform: rotate(var(--a)) translateY(0); animation: shard 1.1s cubic-bezier(0.1, 0.8, 0.2, 1) both;
+}
+@keyframes shard { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scaleY(0.4); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scaleY(1); } }
+.fx-beam {
+  position: absolute; left: 50%; bottom: 0; width: 120px; margin-left: -60px; height: 100%; pointer-events: none;
+  background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--glow) 45%, transparent) 40%, transparent);
+  filter: blur(10px); animation: beam 1.4s ease-out both; transform-origin: bottom;
+}
+@keyframes beam { from { transform: scaleY(0); opacity: 1; } 70% { opacity: 0.9; } to { transform: scaleY(1); opacity: 0.25; } }
+.fx-bloom { position: absolute; top: 50%; left: 50%; pointer-events: none; }
+.fx-bloom i {
+  position: absolute; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow-soft), transparent); animation: bloom 2.4s ease-out both;
+}
+.fx-bloom i:nth-child(2) { animation-delay: 0.3s; }
+.fx-bloom i:nth-child(3) { animation-delay: 0.6s; }
+@keyframes bloom { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
+
+/* ----- Pop-up notices (loot, titles, unlocks) ----- */
+.notice-stack { position: fixed; left: 0; right: 0; top: calc(var(--safe-top) + 10px); z-index: 70; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.notice-pop { pointer-events: auto; width: 100%; max-width: 480px; animation: holo-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.notice-pop .panel-inner { background: linear-gradient(var(--panel), var(--panel)), var(--bg); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
+.notice-pop .notice-text { flex: 1; min-width: 0; }
+.notice-pop b { display: block; color: var(--text-strong); margin: 2px 0; }
+
+/* ----- Shop / gear ----- */
+.swatch { display: inline-flex; flex: none; width: 46px; height: 46px; border: 1px solid var(--edge); position: relative; overflow: hidden; }
+.swatch i { flex: 1; }
+.cosmetic-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cosmetic-row:last-child { border-bottom: 0; }
+.cosmetic-row .cosmetic-text { flex: 1; min-width: 0; }
+.cosmetic-row .chip { white-space: nowrap; }
+.loot-count { font-family: var(--font-mono); font-size: 1.4rem; color: var(--text-strong); min-width: 2ch; text-align: center; }
+.title-tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; }
+.boost-tag { font-family: var(--font-mono); font-size: 0.68rem; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); padding: 2px 6px; }

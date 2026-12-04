@@ -2,13 +2,13 @@
 import { useState } from 'react'
 import { Panel, SysTag } from '../components/ui'
 import { useGame } from '../state/GameContext'
-import { addCustomQuest, removeCustomQuest, toggleQuest } from '../state/actions'
-import { isCleared, xpMultiplier } from '../game/daily'
+import { addCustomQuest, questAward, removeCustomQuest, toggleQuest } from '../state/actions'
+import { isCleared } from '../game/daily'
 import { STATS, STAT_KEYS } from '../game/stats'
 import type { Difficulty, QuestInstance, QuestKind, StatKey } from '../game/types'
 
-function QuestRow({ q, mult, onToggle }: { q: QuestInstance; mult: number; onToggle: () => void }) {
-  const xp = q.done ? q.awarded : Math.max(1, Math.round(q.xp * mult))
+function QuestRow({ q, award, onToggle }: { q: QuestInstance; award: number; onToggle: () => void }) {
+  const xp = q.done ? q.awarded : award
   return (
     <button className={`quest ${q.done ? 'done' : ''} ${q.kind}`} onClick={onToggle} aria-pressed={q.done}>
       <span className="quest-box" aria-hidden>
@@ -113,7 +113,7 @@ export function Quests({ openCheckIn }: { openCheckIn: () => void }) {
   const toggle = (q: QuestInstance) => {
     update((s) => toggleQuest(s, today, q.uid))
     if (!q.done && day) {
-      const xp = Math.max(1, Math.round(q.xp * xpMultiplier(day.condition)))
+      const xp = questAward(state, today, q)
       setToast({ id: Date.now(), text: `Quest complete  +${xp} XP` })
     }
   }
@@ -125,7 +125,6 @@ export function Quests({ openCheckIn }: { openCheckIn: () => void }) {
         ['Mind', day.quests.filter((q) => q.kind === 'mental')],
       ]
     : []
-  const mult = day ? xpMultiplier(day.condition) : 1
   const canRedo = day && !day.quests.some((q) => q.done)
 
   return (
@@ -153,7 +152,7 @@ export function Quests({ openCheckIn }: { openCheckIn: () => void }) {
                 {name === 'Penalty' && <p className="hint" style={{ marginTop: 0 }}>Owed from a missed day. Clearing it feeds DIS.</p>}
                 <div className="quest-list">
                   {list.map((q) => (
-                    <QuestRow key={q.uid} q={q} mult={mult} onToggle={() => toggle(q)} />
+                    <QuestRow key={q.uid} q={q} award={questAward(state, today, q)} onToggle={() => toggle(q)} />
                   ))}
                 </div>
               </Panel>

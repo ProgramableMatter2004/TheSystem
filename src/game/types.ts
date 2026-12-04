@@ -123,6 +123,8 @@ export interface GameState {
   body: BodyState
   /** Meals, recipes, pantry and leftovers (round 3). */
   food: FoodState
+  /** Loot, titles, cosmetics and real-life rewards (round 4). */
+  rewards: RewardsState
 }
 
 // ===== Money (round 2) =====
@@ -403,5 +405,77 @@ export interface FoodState {
   leftovers: Leftover[]
   /** Days leftovers keep in the fridge. */
   leftoverDays: number
+  claimed: string[]
+}
+
+// ===== Rewards (round 4) =====
+
+/** Loot items. They drop from cleared days, streaks and level-ups, and the Shop sells them too. */
+export type LootId = 'streak-shield' | 'double-xp' | 'cheat-meal'
+
+export interface LootDrop {
+  date: string
+  id: LootId
+  /** Why it dropped, e.g. 'Daily clear' or 'Level 10'. */
+  source: string
+}
+
+/** What the Player has switched on. Ids point into data/cosmetics.ts. */
+export interface Equipped {
+  /** 'auto' = System Blue, or Ascension once earned. */
+  theme: string
+  aura: string
+  frame: string
+  badge: string
+  levelFx: string
+  /** Play the level-up sound. */
+  sound: boolean
+}
+
+/** What a real-life reward waits for. */
+export type MilestoneKind = 'level' | 'streak' | 'rank' | 'stat' | 'savings'
+
+/** A treat the Player sets for themselves ("new headphones at level 20"). Paying for it logs spending in the budget. */
+export interface RealReward {
+  id: string
+  name: string
+  cost: number
+  kind: MilestoneKind
+  /** Level, streak days or stat level to reach. Rank uses `rank`, savings uses `goalId`. */
+  target: number
+  stat?: StatKey
+  rank?: Rank
+  goalId?: string
+  unlockedOn: string | null
+  claimedOn: string | null
+  /** The budget entry logged when it was claimed. */
+  expenseId?: string
+}
+
+/** A short pop-up message: loot found, title earned, reward unlocked. */
+export interface Notice {
+  id: string
+  kind: 'loot' | 'title' | 'reward' | 'theme' | 'achievement' | 'event'
+  title: string
+  detail: string
+}
+
+export interface RewardsState {
+  loot: Record<LootId, number>
+  /** The day a Double XP Scroll is active. */
+  doubleXpDate: string | null
+  /** Days a Cheat Meal Pass was used. */
+  cheatMealDates: string[]
+  /** Days a Streak Shield saved the streak. */
+  shieldDates: string[]
+  /** Recent loot, newest first (kept short). */
+  drops: LootDrop[]
+  /** Titles earned (ids from data/titles.ts). */
+  titles: string[]
+  activeTitle: string | null
+  equipped: Equipped
+  real: RealReward[]
+  notices: Notice[]
+  /** Keys of rewards already paid out, so nothing drops twice. */
   claimed: string[]
 }

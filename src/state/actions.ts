@@ -12,6 +12,8 @@ import { newMoney } from '../game/money'
 import { newBody } from '../game/body'
 import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
+import { clearDayLoot, newRewards, xpBoost } from '../game/rewards'
+import { COSMETICS } from '../data/cosmetics'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
 export const DAILY_CLEAR_XP = 25 // DIS XP for clearing every quest
@@ -50,6 +52,7 @@ export function newGame(now = new Date()): GameState {
     money: newMoney(dateKey(now)),
     body: newBody(),
     food: newFood(),
+    rewards: newRewards(),
   }
 }
 
@@ -60,8 +63,22 @@ export function splitXp(xp: number, stats: StatKey[]): Partial<Record<StatKey, n
   return { [stats[0]]: first, [stats[1]]: xp - first }
 }
 
-/** Add (or with a negative amount, remove) XP, then re-check rank. */
-export function grantXp(state: GameState, xp: number, stats: StatKey[]): GameState {
+/**
+ * Give XP for something the Player did. Positive XP gets boosted by the active title's perk and
+ * a Double XP Scroll (see game/rewards.ts). Returns the new state.
+ */
+export function grantXp(state: GameState, xp: number, stats: StatKey[], today = dateKey()): GameState {
+  return applyXp(state, xp > 0 ? Math.round(xp * xpBoost(state, stats, today)) : xp, stats)
+}
+
+/** XP a quest pays if checked off now: day condition (sick = 1/4), title perk and Double XP. */
+export function questAward(state: GameState, today: string, q: { xp: number; stats: StatKey[] }): number {
+  const day = state.days[today]
+  return Math.max(1, Math.round(q.xp * xpMultiplier(day?.condition ?? 'normal') * xpBoost(state, q.stats, today)))
+}
+
+/** Add (or with a negative amount, remove) exactly this much XP, then re-check rank. */
+export function applyXp(state: GameState, xp: number, stats: StatKey[]): GameState {
   const statXp = { ...state.statXp }
   for (const [key, amount] of Object.entries(splitXp(xp, stats)) as [StatKey, number][]) {
     statXp[key] = Math.max(0, statXp[key] + amount)
@@ -116,7 +133,7 @@ export function checkIn(state: GameState, today: string, input: CheckIn): GameSt
   // Penalties are now on today's list (unless sick, then they wait).
   if (input.condition !== 'sick') next.pendingPenalties = []
   else if (owed.length) next.pendingPenalties = [...owed, ...state.pendingPenalties]
-  if (!existing) next = grantXp(next, CHECK_IN_XP, ['SPR'])
+  if (!existing) next = grantXp(next, CHECK_IN_XP, ['SPR'], today)
   return next
 }
 
@@ -129,18 +146,18 @@ export function toggleQuest(state: GameState, today: string, uid: string): GameS
 
   const wasCleared = isCleared(day)
   const mult = xpMultiplier(day.condition)
-  const award = quest.done ? -quest.awarded : Math.max(1, Math.round(quest.xp * mult))
+  const award = quest.done ? -quest.awarded : questAward(state, today, quest)
   const quests = day.quests.map((q) =>
     q.uid === uid ? { ...q, done: !q.done, awarded: q.done ? 0 : award } : q,
   )
-  let next = grantXp(state, award, quest.stats)
+  let next = applyXp(state, award, quest.stats)
   next = addGold(next, Math.sign(award) * goldFor(Math.abs(award)))
   let updatedDay = { ...day, quests }
 
   const nowCleared = isCleared(updatedDay)
   if (!wasCleared && nowCleared) {
-    const bonus = Math.round(DAILY_CLEAR_XP * mult)
-    next = grantXp(next, bonus, ['DIS'])
+    const bonus = Math.round(DAILY_CLEAR_XP * mult * xpBoost(state, ['DIS'], today))
+    next = applyXp(next, bonus, ['DIS'])
     next = addGold(next, goldFor(bonus) * 2)
     updatedDay = { ...updatedDay, clearBonusAwarded: bonus }
     // Sick days freeze the streak: they neither add to it nor break it.
@@ -148,8 +165,10 @@ export function toggleQuest(state: GameState, today: string, uid: string): GameS
       const streak = next.streak + 1
       next = { ...next, streak, bestStreak: Math.max(next.bestStreak, streak) }
     }
+    // A cleared day can drop loot (once per day, so re-checking can't farm it).
+    next = clearDayLoot(next, today)
   } else if (wasCleared && !nowCleared) {
-    next = grantXp(next, -day.clearBonusAwarded, ['DIS'])
+    next = applyXp(next, -day.clearBonusAwarded, ['DIS'])
     next = addGold(next, -goldFor(day.clearBonusAwarded) * 2)
     updatedDay = { ...updatedDay, clearBonusAwarded: 0 }
     if (day.condition !== 'sick') next = { ...next, streak: Math.max(0, next.streak - 1) }
@@ -167,9 +186,9 @@ export function removeCustomQuest(state: GameState, id: string): GameState {
   return { ...state, customQuests: state.customQuests.filter((q) => q.id !== id) }
 }
 
-/** Buy a shop item if the Player can afford it and doesn't own it yet. */
+/** Buy a shop item or cosmetic if the Player can afford it and doesn't own it yet. Earned-only items can't be bought. */
 export function buyItem(state: GameState, id: string): GameState {
-  const item = SHOP_ITEMS.find((i) => i.id === id)
-  if (!item || state.owned.includes(id) || state.gold < item.price) return state
+  const item = SHOP_ITEMS.find((i) => i.id === id) ?? COSMETICS.find((c) => c.id === id)
+  if (!item || item.price === null || item.price <= 0 || state.owned.includes(id) || state.gold < item.price) return state
   return { ...state, gold: state.gold - item.price, owned: [...state.owned, id] }
 }
