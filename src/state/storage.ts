@@ -8,6 +8,7 @@ import { newBody } from '../game/body'
 import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
 import { newRewards } from '../game/rewards'
+import { newAdventure } from '../game/adventure'
 
 const KEY = 'the-system:save'
 
@@ -61,6 +62,7 @@ export function migrate(data: unknown): GameState {
     food: { ...newFood(), ...d.food },
     // Saves from before the Rewards update start with an empty bag.
     rewards: migrateRewards(d),
+    adventure: { ...newAdventure(), ...d.adventure },
   } as GameState
 }
 

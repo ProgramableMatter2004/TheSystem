@@ -196,3 +196,24 @@
 .loot-count { font-family: var(--font-mono); font-size: 1.4rem; color: var(--text-strong); min-width: 2ch; text-align: center; }
 .title-tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; }
 .boost-tag { font-family: var(--font-mono); font-size: 0.68rem; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); padding: 2px 6px; }
+
+/* ----- Adventures, recap and records (round 4, part 2) ----- */
+.dungeon-days { display: flex; gap: 8px; margin: 6px 0 4px; }
+.dungeon-day { flex: 1; display: grid; place-items: center; height: 40px; border: 1px solid var(--edge); font-family: var(--font-mono); color: var(--text-faint); }
+.dungeon-day.today { border-color: var(--glow); color: var(--text-strong); box-shadow: 0 0 8px var(--glow-soft) inset; }
+.dungeon-day.met { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.dungeon-day.missed { border-color: var(--danger); color: var(--danger); }
+.recap-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+.recap-big b { display: block; font-size: 1.6rem; color: var(--text-strong); }
+.recap-stat { display: grid; grid-template-columns: 3.2em 1fr 3em; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.8rem; }
+.recap-stat .hint { text-align: right; font-size: 0.75rem; }
+.mood-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; height: 80px; align-items: end; }
+.mood-bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; gap: 4px; }
+.mood-bars span { background: var(--glow); box-shadow: 0 0 6px var(--glow-soft); min-height: 2px; }
+.mood-bars em { font-style: normal; font-size: 0.68rem; color: var(--text-faint); text-align: center; }
+.trophy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trophy { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 1px solid var(--line); font-size: 0.85rem; opacity: 0.55; }
+.trophy .hint { font-size: 0.75rem; }
+.trophy.on { opacity: 1; border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 6%, transparent); }
+.trophy-mark { font-size: 1.2rem; color: var(--gold); }
+.trophy.hidden .trophy-mark { color: var(--text-faint); }

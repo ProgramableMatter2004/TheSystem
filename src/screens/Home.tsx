@@ -1,5 +1,5 @@
 // The Status screen: player window, stat radar, and today's quests at a glance.
-import { Panel, RankBadge, Segments } from '../components/ui'
+import { Bar, Panel, RankBadge, Segments } from '../components/ui'
 import { StatRadar } from '../components/StatRadar'
 import { BodyScan } from '../components/BodyScan'
 import { useGame } from '../state/GameContext'
@@ -17,10 +17,14 @@ import { hoursText } from '../game/body'
 import { scoreFor } from '../state/bodyActions'
 import { addDays } from '../game/dates'
 import { titleById } from '../data/titles'
+import { EncounterCard } from './quests/Adventures'
+import { activeDungeon, bossDamage, bossFor, dungeonDays, weeklyEvent } from '../game/adventure'
+import { DUNGEONS } from '../data/adventure'
+import { monthOf } from '../game/dates'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
-export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel') => void; openCheckIn: () => void }) {
+export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel' | 'adventures') => void; openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const profile = state.profile!
   const lv = levelFromXp(state.totalXp)
@@ -44,6 +48,13 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
   const trained = state.body.workouts.filter((w) => w.date > addDays(today, -7)).length
   const expiring = expiringSoon(state.food, today, 1)
   const title = titleById(state.rewards.activeTitle)
+  // Adventure readout: this week's event, the monthly boss, a dungeon in progress.
+  const event = weeklyEvent(today)
+  const boss = bossFor(monthOf(today))
+  const bossHp = Math.max(0, boss.hp - bossDamage(state, monthOf(today)))
+  const run = activeDungeon(state)
+  const runDef = run && DUNGEONS.find((d) => d.id === run.defId)
+  const runDone = run ? dungeonDays(state, run).filter((d) => d.met).length : 0
   const doubleXp = state.rewards.doubleXpDate === today
 
   return (
@@ -88,6 +99,8 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
           </span>
         </div>
       </Panel>
+
+      <EncounterCard />
 
       <Panel title="Stats" aside={gate ? `Rank ${gate.rank} gate: all ${gate.minStat}+` : 'All gates cleared'}>
         {/* The aura (Shop > Gear) and rank glow wrap the stats picture. */}
@@ -142,6 +155,35 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
             VIEW ALL QUESTS →
           </button>
         )}
+      </Panel>
+
+      <Panel title="Adventure">
+        <button className="tap-panel" onClick={() => goTo('adventures')}>
+          <div className="money-line">
+            <span>Event</span>
+            <span className="mono" style={{ color: STATS[event.stat].color }}>
+              {event.name} · +25% {event.stat}
+            </span>
+          </div>
+          <div className="money-line">
+            <span>Boss</span>
+            <span className="mono" style={{ color: state.adventure.bosses[monthOf(today)] === 'defeated' ? 'var(--ok)' : 'var(--danger)' }}>
+              {state.adventure.bosses[monthOf(today)] === 'defeated' ? 'DEFEATED' : `${bossHp.toLocaleString()} HP`}
+            </span>
+          </div>
+          <Bar value={bossHp / boss.hp} color="var(--danger)" />
+          {run && runDef && (
+            <div className="money-line">
+              <span>{runDef.name}</span>
+              <span className="mono">
+                {runDone} / {runDef.days} days
+              </span>
+            </div>
+          )}
+        </button>
+        <button className="link-btn" onClick={() => goTo('adventures')}>
+          OPEN ADVENTURES →
+        </button>
       </Panel>
 
       <Panel title="Body" aside={state.body.active ? <span style={{ color: 'var(--stat-str)' }}>WORKOUT IN PROGRESS</span> : undefined}>

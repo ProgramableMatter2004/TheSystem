@@ -1,5 +1,10 @@
-// Today's quests, plus the Player's own custom quests.
+// The QUESTS tab: today's quests and your own quest pool (Daily), Adventures (boss, event,
+// dungeons, challenges, season), the weekly Recap, and the Records trophy room.
 import { useState } from 'react'
+import { SectionTabs } from './body/shared'
+import { Adventures, EncounterCard } from './quests/Adventures'
+import { RecapSection } from './quests/Recap'
+import { RecordsSection } from './quests/Records'
 import { Panel, SysTag } from '../components/ui'
 import { useGame } from '../state/GameContext'
 import { addCustomQuest, questAward, removeCustomQuest, toggleQuest } from '../state/actions'
@@ -105,7 +110,7 @@ function AddQuest() {
   )
 }
 
-export function Quests({ openCheckIn }: { openCheckIn: () => void }) {
+function Daily({ openCheckIn }: { openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const day = state.days[today]
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
@@ -196,6 +201,41 @@ export function Quests({ openCheckIn }: { openCheckIn: () => void }) {
           {toast.text}
         </div>
       )}
+    </div>
+  )
+}
+
+export type QuestSection = 'daily' | 'adventures' | 'recap' | 'records'
+const SECTIONS: Array<[QuestSection, string]> = [
+  ['daily', 'Daily'],
+  ['adventures', 'Adventures'],
+  ['recap', 'Recap'],
+  ['records', 'Records'],
+]
+
+export function Quests({ openCheckIn, start = 'daily' }: { openCheckIn: () => void; start?: QuestSection }) {
+  const [section, setSection] = useState<QuestSection>(start)
+  const go = (s: QuestSection) => {
+    setSection(s)
+    window.scrollTo(0, 0)
+  }
+  return (
+    <div className="stack">
+      <div className="topline">
+        <span>SYSTEM // QUESTS</span>
+      </div>
+      <SectionTabs sections={SECTIONS} value={section} onChange={go} />
+      <div key={section} className="stack">
+        {section === 'daily' && (
+          <>
+            <EncounterCard />
+            <Daily openCheckIn={openCheckIn} />
+          </>
+        )}
+        {section === 'adventures' && <Adventures />}
+        {section === 'recap' && <RecapSection />}
+        {section === 'records' && <RecordsSection />}
+      </div>
     </div>
   )
 }

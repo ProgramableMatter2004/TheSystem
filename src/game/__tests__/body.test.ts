@@ -5,6 +5,8 @@ import { completeAwakening, newGame, checkIn } from '../../state/actions'
 import { cleanWorkout, finishWorkout, logBody, logSleep, startWorkout, updateActive, BODY_XP, wakeUp, startSleep } from '../../state/bodyActions'
 import { buyIngredient, cookRecipe, eatLeftover, FOOD_XP, foodXpOn, logFood, saveIngredient, saveRecipe, settleFoodDay } from '../../state/foodActions'
 import { migrate } from '../../state/storage'
+import { xpBoost } from '../rewards'
+import { dateKey } from '../dates'
 import { BUILT_IN_ROUTINES } from '../body'
 import type { GameState, Profile, Workout } from '../types'
 
@@ -83,7 +85,8 @@ describe('body stats', () => {
     expect(s.body.startWeight).toBe(200)
     const vit = s.statXp.VIT
     s = logBody(s, DAY, { date: DAY, weight: 190, bodyFat: 0, measures: {} }) // 50% of the way
-    expect(s.statXp.VIT - vit).toBe(BODY_XP.goalStep) // 50% (25% was paid at 195)
+    // (the weekly event or season can boost VIT, so allow for that)
+    expect(s.statXp.VIT - vit).toBe(Math.round(BODY_XP.goalStep * xpBoost(s, ['VIT'], dateKey()))) // 50% (25% was paid at 195)
     const again = logBody(s, DAY, { date: DAY, weight: 190, bodyFat: 18, measures: {} })
     expect(again.statXp.VIT).toBe(s.statXp.VIT)
     expect(again.body.logs[0]).toMatchObject({ weight: 190, bodyFat: 18 })

@@ -24,16 +24,17 @@ describe('loot', () => {
   it('Double XP doubles quest XP for that day only, and un-checking takes back the same amount', () => {
     let s = checkIn(withLoot(started(), 'double-xp'), DAY, { mood: 3, tags: [], condition: 'normal' })
     const q = s.days[DAY].quests[0]
-    const normal = questAward(s, DAY, q)
+    const normal = xpBoost(s, q.stats, DAY)
     s = activateDoubleXp(s, DAY)
     expect(s.rewards.loot['double-xp']).toBe(0)
-    expect(questAward(s, DAY, q)).toBe(normal * 2)
+    expect(xpBoost(s, q.stats, DAY)).toBeCloseTo(normal * 2)
+    const award = questAward(s, DAY, q)
     const before = s.totalXp
     s = toggleQuest(s, DAY, q.uid)
-    expect(s.totalXp - before).toBe(normal * 2)
+    expect(s.totalXp - before).toBe(award)
     s = toggleQuest(s, DAY, q.uid)
     expect(s.totalXp).toBe(before)
-    expect(xpBoost(s, ['STR'], addDays(DAY, 1))).toBe(1)
+    expect(xpBoost(s, ['STR'], addDays(DAY, 1))).toBeCloseTo(xpBoost(started(), ['STR'], addDays(DAY, 1)))
   })
 
   it('a Streak Shield saves the streak on a missed day, but the penalty still comes', () => {
@@ -95,12 +96,14 @@ describe('titles', () => {
     s = awardUnlocks(s, DAY)
     expect(s.rewards.titles).toContain('iron-wallet')
     expect(s.rewards.notices.some((n) => n.title.includes('Iron Wallet'))).toBe(true)
+    const plain = s
     s = setTitle(s, 'iron-wallet')
-    expect(xpBoost(s, ['WLT'], DAY)).toBeCloseTo(1.1)
-    expect(xpBoost(s, ['STR'], DAY)).toBe(1)
+    // (weekly events and seasons also boost, so compare against no title)
+    expect(xpBoost(s, ['WLT'], DAY) / xpBoost(plain, ['WLT'], DAY)).toBeCloseTo(1.1)
+    expect(xpBoost(s, ['STR'], DAY)).toBe(xpBoost(plain, ['STR'], DAY))
     const before = s.statXp.WLT
     s = grantXp(s, 100, ['WLT'], DAY)
-    expect(s.statXp.WLT - before).toBe(110)
+    expect(s.statXp.WLT - before).toBe(Math.round(100 * xpBoost(s, ['WLT'], DAY)))
   })
   it("can't wear a title that isn't earned", () => {
     const s = started()

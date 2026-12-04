@@ -125,6 +125,8 @@ export interface GameState {
   food: FoodState
   /** Loot, titles, cosmetics and real-life rewards (round 4). */
   rewards: RewardsState
+  /** Encounters, dungeons, bosses, challenges, weekly goals and achievements (round 4). */
+  adventure: AdventureState
 }
 
 // ===== Money (round 2) =====
@@ -477,5 +479,66 @@ export interface RewardsState {
   real: RealReward[]
   notices: Notice[]
   /** Keys of rewards already paid out, so nothing drops twice. */
+  claimed: string[]
+}
+
+// ===== Adventure (round 4, part 2) =====
+
+/** A random encounter the Player answered. Ones that were ignored just expire. */
+export interface EncounterLog {
+  date: string
+  defId: string
+  status: 'done' | 'skipped'
+}
+
+/** A 3 to 5 day dungeon run. Each day has one requirement (see data/adventure.ts). */
+export interface DungeonRun {
+  id: string
+  defId: string
+  start: string
+  status: 'active' | 'cleared' | 'failed'
+  end?: string
+}
+
+/** A big challenge (30-day no junk food, 75-day discipline run, a book a month). */
+export interface ChallengeRun {
+  id: string
+  defId: string
+  start: string
+  status: 'active' | 'done' | 'failed'
+  /** Days (or months, for the book challenge) the Player marked as done by hand. */
+  ticks: string[]
+  end?: string
+}
+
+/** Totals at the start of a week or month, to work out what was earned since. */
+export interface Snapshot {
+  totalXp: number
+  statXp: Record<StatKey, number>
+  gold: number
+}
+
+export type WeeklyGoalKind = 'clears' | 'xp' | 'workouts' | 'checkins' | 'sleep'
+
+export interface WeeklyGoal {
+  kind: WeeklyGoalKind
+  target: number
+  result?: 'won' | 'missed'
+}
+
+export interface AdventureState {
+  encounters: EncounterLog[]
+  dungeons: DungeonRun[]
+  challenges: ChallengeRun[]
+  /** Week start (Monday, 'YYYY-MM-DD') -> totals when that week was first seen. */
+  weekSnaps: Record<string, Snapshot>
+  /** Month ('YYYY-MM') -> totals when that month was first seen. Boss damage counts from here. */
+  monthSnaps: Record<string, Snapshot>
+  /** Week start -> the goal the Player set for that week. */
+  goals: Record<string, WeeklyGoal>
+  /** Month -> how that month's boss battle ended. */
+  bosses: Record<string, 'defeated' | 'escaped'>
+  /** Achievement id -> the day it was earned. */
+  achievements: Record<string, string>
   claimed: string[]
 }

@@ -9,13 +9,15 @@ import { dateKey } from '../game/dates'
 import { settleMoneyMonth } from './moneyActions'
 import { settleFoodDay } from './foodActions'
 import { activeTheme, awardUnlocks } from '../game/rewards'
+import { checkAdventure, settleAdventure } from '../game/adventure'
 import { playLevelSound } from './sound'
 
 /**
  * Everything that happens when a new day starts: quest streaks and penalties,
  * the monthly budget check, and yesterday's calorie check.
  */
-const settle = (s: GameState, today: string) => awardUnlocks(settleFoodDay(settleMoneyMonth(settlePastDays(s, today), today), today), today)
+const settle = (s: GameState, today: string) =>
+  awardUnlocks(settleAdventure(settleFoodDay(settleMoneyMonth(settlePastDays(s, today), today), today), today), today)
 
 /** Theme colors for the phone's status bar. */
 const BAR_COLORS: Record<string, string> = {
@@ -95,8 +97,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // After every change, check for anything newly earned (titles, earned themes, loot, rewards).
-  const update = useCallback((change: (s: GameState) => GameState) => setState((s) => awardUnlocks(change(s), dateKey())), [])
+  // After every change, check for anything newly earned (bosses, dungeons, goals, achievements,
+  // titles, earned themes, loot, rewards).
+  const update = useCallback((change: (s: GameState) => GameState) => setState((s) => {
+      const today = dateKey()
+      return awardUnlocks(checkAdventure(change(s), today), today)
+    }), [])
   const replace = useCallback((s: GameState) => {
     prev.current = { level: levelFromXp(s.totalXp).level, rank: s.rank, ascended: s.ascended }
     setState(s)
