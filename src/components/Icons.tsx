@@ -34,3 +34,10 @@ export const IconShop = () => (
     <path d="M9 8V6a3 3 0 0 1 6 0v2" />
   </svg>
 )
+export const IconMoney = () => (
+  <svg {...common}>
+    <rect x="3" y="6" width="18" height="12" rx="1.5" />
+    <circle cx="12" cy="12" r="2.6" />
+    <path d="M6.5 9.5v5M17.5 9.5v5" />
+  </svg>
+)

@@ -6,6 +6,10 @@ import { loadState, saveState } from './storage'
 import { settlePastDays } from '../game/daily'
 import { levelFromXp } from '../game/progression'
 import { dateKey } from '../game/dates'
+import { settleMoneyMonth } from './moneyActions'
+
+/** Everything that happens when a new day starts: quest streaks and penalties, then the monthly budget check. */
+const settle = (s: GameState, today: string) => settleMoneyMonth(settlePastDays(s, today), today)
 
 export type Celebration = { type: 'level'; level: number } | { type: 'rank'; rank: Rank } | { type: 'ascension' }
 
@@ -28,7 +32,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState(dateKey)
   const [state, setState] = useState<GameState>(() => {
     const loaded = loadState()
-    return loaded.profile ? settlePastDays(loaded, dateKey()) : loaded
+    return loaded.profile ? settle(loaded, dateKey()) : loaded
   })
   const [celebration, setCelebration] = useState<Celebration | null>(null)
   const [previewAscension, setPreviewAscension] = useState(false)
@@ -58,7 +62,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const check = () => {
       const now = dateKey()
       setToday((t) => (t === now ? t : now))
-      setState((s) => (s.profile && s.lastSeenDate !== now ? settlePastDays(s, now) : s))
+      setState((s) => (s.profile && s.lastSeenDate !== now ? settle(s, now) : s))
     }
     document.addEventListener('visibilitychange', check)
     const timer = window.setInterval(check, 60_000)

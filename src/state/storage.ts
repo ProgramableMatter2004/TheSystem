@@ -3,6 +3,8 @@
 import type { GameState } from '../game/types'
 import { DEFAULT_SETTINGS, newGame } from './actions'
 import { emptyStatXp } from '../game/stats'
+import { newMoney } from '../game/money'
+import { dateKey } from '../game/dates'
 
 const KEY = 'the-system:save'
 
@@ -49,7 +51,15 @@ export function migrate(data: unknown): GameState {
     ascended: d.ascended ?? false,
     gold: d.gold ?? 0,
     owned: d.owned ?? [],
+    money: migrateMoney(d),
   } as GameState
+}
+
+/** Saves from before the Money update get a fresh Money tab (with their savings goal). */
+function migrateMoney(d: Partial<GameState>): GameState['money'] {
+  const base = newMoney(dateKey(), d.profile?.savingsGoal ?? 0)
+  if (!d.money) return base
+  return { ...base, ...d.money, pay: { ...base.pay, ...d.money.pay } }
 }
 
 /** Ask the browser not to clear our data when space is low (helps on iPhone). */

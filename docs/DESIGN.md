@@ -169,6 +169,21 @@ Manual entry only. No bank connections.
 - Savings goals with progress bars, bill reminders, debt payoff tracker.
 - Real-life rewards (round 4) are tracked in the budget.
 
+**Built in round 2** (MONEY tab: Overview, Pay & hours, Budget, Bills, Savings, Debt):
+- Paycheck preview from logged and scheduled shifts (or expected hours when nothing is logged), with
+  overtime counted per work week. Taxes: 2026 federal brackets and standard deduction, Social
+  Security, Medicare, Michigan 4.25% with exemptions, no-tax states, a custom % for other states,
+  city tax, pre-tax 401(k)/insurance and after-tax deductions. Tables live in `src/game/tax.ts`.
+- Overtime boost: take-home per overtime hour and hours needed for a goal, a debt or a target.
+- Monthly limits per category, spending log, extra income, "left to spend or save".
+- Bills with due days; marking one paid logs it as spending. Reminders show on STATUS and in Money
+  (3 days out or overdue). Phone push notifications wait for the App Store version.
+- Savings goals with progress bars; debt tracker with avalanche or snowball payoff plans.
+- WLT XP (once per claim, so no farming): log spending 5 (daily), log hours 5 (daily), bill on time
+  10 (late 3), savings deposit 10 (daily), debt payment 15 (daily), goal reached 100, debt cleared
+  150, whole month under every limit 50. Each also pays Gold. A deposit of $5+ completes the
+  "Move $5 into savings" quest.
+
 ## 9. Fitness, body, sleep, food (round 3)
 
 **Fitness:** strength (sets, reps, weight), cardio, routines library, PRs. Cost per workout.
@@ -243,7 +258,7 @@ type, hourly wage, expected weekly hours, pay schedule, state, savings goal and 
 Glass Window restyle, stat radar on Home, full-screen daily quest notice, Ascension theme (earned
 at rank S and level 100, with a preview button), Gold from quests, a Shop tab, and the Body Scan.
 
-### Round 2: Money
+### Round 2: Money (built)
 Budget and limits, hours log, paycheck and tax preview (federal + Michigan first, all states
 later), overtime suggestions, savings goals, bill reminders, debt tracker. Feeds WLT.
 

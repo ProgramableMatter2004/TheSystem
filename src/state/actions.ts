@@ -8,6 +8,8 @@ import { emptyStatXp } from '../game/stats'
 import { PENALTY_QUESTS } from '../data/questPool'
 import { SHOP_ITEMS } from '../data/shop'
 import type { GameState, Profile, QuestDef, Settings, StatKey } from '../game/types'
+import { newMoney } from '../game/money'
+import { dateKey } from '../game/dates'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
 export const DAILY_CLEAR_XP = 25 // DIS XP for clearing every quest
@@ -43,6 +45,7 @@ export function newGame(now = new Date()): GameState {
     ascended: false,
     gold: 0,
     owned: [],
+    money: newMoney(dateKey(now)),
   }
 }
 
@@ -67,7 +70,8 @@ export function grantXp(state: GameState, xp: number, stats: StatKey[]): GameSta
 }
 
 export function completeAwakening(state: GameState, profile: Profile, today: string): GameState {
-  return { ...state, profile, lastSeenDate: today }
+  // Start the Money tab with the savings goal from Awakening.
+  return { ...state, profile, lastSeenDate: today, money: newMoney(today, profile.savingsGoal) }
 }
 
 export function updateProfile(state: GameState, profile: Profile): GameState {

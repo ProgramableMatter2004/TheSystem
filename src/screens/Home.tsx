@@ -9,10 +9,13 @@ import { STATS, STAT_KEYS } from '../game/stats'
 import { MOOD_LABELS, isCleared, xpMultiplier } from '../game/daily'
 import { daysBetween, dateKey } from '../game/dates'
 import type { StatKey } from '../game/types'
+import { nextPayPeriod, previewPaycheck } from '../game/pay'
+import { billsDueSoon, money, shortDate } from '../game/money'
+import { dueText } from './money/helpers'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
-export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') => void; openCheckIn: () => void }) {
+export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money') => void; openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const profile = state.profile!
   const lv = levelFromXp(state.totalXp)
@@ -26,6 +29,10 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') =>
   const showBody = ownsBody && state.settings.homeView === 'body'
   // Next few quests still to do (penalties first).
   const upNext = day?.quests.filter((q) => !q.done).slice(0, 3) ?? []
+  // Wealth readout: next paycheck and bills due in the next 3 days.
+  const period = nextPayPeriod(today, profile.paySchedule, state.money.pay)
+  const check = previewPaycheck(period, profile, state.money.pay, state.money.shifts)
+  const due = billsDueSoon(state.money.bills, today, 3)
 
   return (
     <div className="stack">
@@ -111,6 +118,22 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats') =>
             VIEW ALL QUESTS →
           </button>
         )}
+      </Panel>
+
+      <Panel title="Wealth" aside={`PAYDAY ${shortDate(period.payday).toUpperCase()}`}>
+        <div className="money-line strong">
+          <span>Next paycheck</span>
+          <span className="mono" style={{ color: 'var(--stat-wlt)' }}>{money(check.taxes.net)}</span>
+        </div>
+        {due.map((s) => (
+          <div key={s.bill.id} className="money-line" style={{ color: s.daysLeft < 0 ? 'var(--danger)' : 'var(--gold)' }}>
+            <span>{s.bill.name}</span>
+            <span className="mono">{money(s.bill.amount)} · {dueText(s)}</span>
+          </div>
+        ))}
+        <button className="link-btn" onClick={() => goTo('money')}>
+          OPEN MONEY →
+        </button>
       </Panel>
     </div>
   )

@@ -180,3 +180,41 @@
 .scan-outline { filter: drop-shadow(0 0 4px var(--glow)); }
 .scan-ring { transform-origin: 170px 366px; animation: pulse-ring 3s ease-in-out infinite; }
 @keyframes pulse-ring { 50% { opacity: 0.3; } }
+
+/* ----- Money ----- */
+.section-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.section-tabs::-webkit-scrollbar { display: none; }
+.section-tabs .chip { flex: none; white-space: nowrap; }
+.big-money { font-family: var(--font-mono); font-size: 2.1rem; font-weight: 600; line-height: 1.1; text-shadow: 0 0 14px color-mix(in srgb, currentColor 40%, transparent); }
+.money-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.money-line .mono { font-size: 0.85rem; white-space: nowrap; }
+.money-line.strong { font-weight: 600; color: var(--text-strong); }
+.money-line.strong .mono { font-size: 0.95rem; }
+.money-line.sub { font-size: 0.85rem; color: var(--text-dim); padding: 4px 0 4px 10px; }
+.money-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cat-list { display: flex; flex-direction: column; gap: 10px; }
+.cat { display: flex; flex-direction: column; gap: 4px; }
+.cat .money-line { border-bottom: 0; padding-bottom: 0; }
+.tap-panel { display: block; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.notice-panel { background: color-mix(in srgb, var(--gold) 50%, transparent); }
+.notice-panel h2, .notice-panel .sys-tag { color: var(--gold); }
+
+.week-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 0.72rem; letter-spacing: 0.16em; color: var(--accent-text); }
+.week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  min-height: 60px;
+}
+.week-day .mono { font-size: 0.58rem; letter-spacing: 0.1em; color: var(--text-faint); }
+.week-day b { font-size: 1rem; color: var(--text-strong); }
+.week-day .ot { color: var(--stat-wlt); }
+.week-day.future { border-style: dashed; }
+.week-day.today .mono { color: var(--accent-text); }
+.week-day.on { border-color: var(--glow); box-shadow: 0 0 10px var(--glow-soft) inset; }
