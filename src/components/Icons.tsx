@@ -1,0 +1,30 @@
+// Tab bar icons, drawn as simple original line art.
+const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, viewBox: '0 0 24 24' }
+
+export const IconStatus = () => (
+  <svg {...common}>
+    <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" />
+    <circle cx="12" cy="9" r="2.4" />
+    <path d="M8 17c.6-2.6 2.1-4 4-4s3.4 1.4 4 4" />
+  </svg>
+)
+export const IconQuests = () => (
+  <svg {...common}>
+    <rect x="4" y="3" width="16" height="18" rx="1.5" />
+    <path d="M8 8l1.5 1.5L12 7M8 13l1.5 1.5L12 12M14 8.5h3M14 13.5h3M8 18h9" />
+  </svg>
+)
+export const IconStats = () => (
+  <svg {...common}>
+    <path d="M4 20h16" />
+    <rect x="5.5" y="11" width="3" height="7" />
+    <rect x="10.5" y="6" width="3" height="12" />
+    <rect x="15.5" y="9" width="3" height="9" />
+  </svg>
+)
+export const IconSettings = () => (
+  <svg {...common}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+  </svg>
+)

@@ -1,0 +1,242 @@
+# The System: Design Document
+
+The System is a free, no-ads, all-in-one self-improvement app that turns real life into a
+role-playing game. You are the Player. The System hands out daily quests, tracks your growth
+across eight stats, and rewards consistency with XP, levels, ranks and loot.
+
+It is inspired by the *idea* of a game-like "System" guiding a person's growth. Every visual,
+name, piece of text and icon in this app is original. No characters, art, logos or text from
+any existing show, comic or game are used.
+
+---
+
+## 1. Principles
+
+| Principle | What it means in practice |
+| --- | --- |
+| **Free, no ads** | No ads, no paid tiers, no tracking. |
+| **Private** | All data lives only on the device (browser storage). No accounts, no servers, no bank links. Backup is a file the Player saves themselves. |
+| **All-in-one** | Money, fitness, food, sleep and mental health in one place, and the sections feed each other. |
+| **Fresh, not overstimulating** | Variety comes from rotating quests, events and seasons, not from noise. Animations are short, and the app respects iOS "Reduce Motion". |
+| **Built for one, ready for many** | Built for Boss first, but nothing personal is hard-coded. Everything (pay schedule, pay type, state, targets) is set by the Player during "Awakening" and can be changed later. |
+| **Grows with the builder** | Readable code with comments, so Boss can learn by reading and changing it. |
+
+## 2. Platform
+
+- **Now:** an installable Progressive Web App (PWA). Open the site in Safari on iPhone, tap
+  Share, then *Add to Home Screen*. It runs full-screen and works offline.
+- **Hosting:** GitHub Pages, deployed automatically by GitHub Actions on every push to `main`.
+- **Stack:** React + TypeScript + Vite. Relative asset paths (`base: './'`) so the same build
+  can later be wrapped with Capacitor for the App Store.
+- **Storage:** `localStorage` for round 1 (one versioned JSON document). Progress photos in round 3
+  will move to IndexedDB because images are too large for `localStorage`.
+- **Backup:** export to a `.json` file and import it back (Settings).
+- **Later (App Store build):** Apple Health import (sleep, workouts) becomes possible only as a native app.
+
+## 3. Look and feel
+
+### Default theme: System Blue
+Near-black background, glowing electric-blue holographic panels, a faint scan-line shimmer, a
+techy display font (Orbitron) with a readable body font (Rajdhani), and panels that slide in like
+holograms.
+
+**Stat accent colors**
+
+| Stat | Color |
+| --- | --- |
+| STR Strength | red |
+| END Endurance | orange |
+| VIT Vitality | green |
+| INT Intellect | purple |
+| SPR Spirit | teal |
+| CHA Charisma | pink |
+| DIS Discipline | silver |
+| WLT Wealth | gold |
+
+### Cosmetic themes (earned or bought in the System Shop, round 4)
+Crimson Gate, Frost Monarch, Shadow, Golden Sovereign, Verdant, Neon Arcade, Daybreak (light).
+
+Small cosmetics: body-diagram auras, level-up animation and sound packs, quest window frames,
+rank badge designs. Some rare themes (for example an S-rank exclusive) are achievement-only and
+cannot be bought.
+
+### Ascension
+Reaching the top rank and level permanently transforms the whole app from blue into a
+violet-and-black theme. It is earned once and kept forever.
+
+## 4. Home screen
+
+A human body diagram with the Player's stats shown around it:
+
+- **Mind, around the head:** INT, SPR, CHA
+- **Body, on the figure:** STR (arms and chest), VIT (heart), END (legs)
+- **Life, below the figure:** DIS, WLT
+
+The diagram is reactive: each body region glows in its stat color, brighter as that stat grows.
+The aura around the figure upgrades with rank. Also on Home: level, rank, XP bar, streak,
+today's check-in and quest progress.
+
+## 5. Stats
+
+| Stat | Fed by |
+| --- | --- |
+| **STR** Strength | lifting, PRs |
+| **END** Endurance | cardio |
+| **VIT** Vitality | macros, water, sleep, body progress |
+| **INT** Intellect | reading, learning, skills, journaling |
+| **SPR** Spirit | meditation, mood check-ins, gratitude, calming quests |
+| **CHA** Charisma | social quests, kindness |
+| **DIS** Discipline | streaks, wake time, no-phone / no-junk, penalties cleared |
+| **WLT** Wealth | budget, savings, debt payoff, cooking at home |
+
+Each quest feeds one or two stats. Each stat has its own level. Rank gates require minimums in
+**all eight**, so no area can be ignored.
+
+## 6. Progression
+
+### XP and levels
+- Levels run **1 to 100**. Level 100 represents reaching the final goal.
+- XP comes from progress toward goals: quests, workouts, hitting macros (food has its own daily XP
+  allotment), mood check-ins, and clearing the full daily list.
+- Round 1 curve: going from level *n* to *n + 1* costs `50 + 10 × n` XP. A steady full day is
+  roughly 150 XP, so level 100 takes over a year of consistency. Later rounds add XP for goal
+  milestones (goal weight reached, savings goal hit, debt paid off).
+
+### Ranks E, D, C, B, A, S
+Ranks are earned through cross-area gates: a minimum Player level **and** a minimum level in
+every stat. Ranks are permanent once earned.
+
+| Rank | Player level | Every stat at least |
+| --- | --- | --- |
+| E | start | - |
+| D | 10 | 3 |
+| C | 25 | 8 |
+| B | 45 | 15 |
+| A | 70 | 25 |
+| S | 90 | 35 |
+
+Mistakes never remove a rank. They cost the streak, add a penalty task, and later may cost some
+progress toward the next gate.
+
+## 7. Daily loop
+
+### Morning check-in
+- 5-level mood tap (Rough, Low, Okay, Good, Great) plus optional tags (anxious, stressed, angry,
+  tired, sad, calm, motivated, grateful).
+- Earns SPR XP.
+- Adapts the day's quests: calming quests on rough days, harder quests on great days, and tags
+  steer the mental quests (anxiety, anger, low mood).
+- Mood patterns appear in the weekly recap (round 4).
+
+### Day conditions
+- **Normal.**
+- **Rest day:** physical quests become recovery/mobility quests; the streak is kept.
+- **Sick (Recovery mode):** streak frozen, no penalties, physical quests swapped for recovery,
+  gentle mental quests, XP is 1/4 of a normal day, budget tracks as normal. Soft cap of about 7
+  sick days a month (adjustable).
+- **Injured:** only the affected body part rests; other quests stay.
+
+### Daily quests
+- 3 to 5 standard quests a day (Player setting), randomized daily from the built-in pool plus
+  the Player's own custom quests, including diet nudges.
+- Each day pairs the standard quests with an **equal number of mental / self-help quests**
+  (anxiety, depression, anger). Categories: Mind, Discipline, Wellness, Social, Growth.
+- Big challenges (round 4): 30-day no junk food, 75-day discipline run, a book a month.
+- Clearing every quest gives a Daily Clear bonus.
+- **Missed quests:** the streak is lost and a **penalty task** appears the next day.
+
+### Support / crisis button
+Not included for now. Boss will map this out later.
+
+## 8. Money (round 2)
+
+Manual entry only. No bank connections.
+
+- Budget goals and spending limits by category.
+- Income per paycheck from hourly wage and expected hours, with overtime.
+- Paycheck tax estimate: federal + Michigan first, structured so every state can be added.
+- Pay schedule and pay type chosen by the Player (Boss: biweekly, hourly, occasional overtime).
+- Weekly hours / time log.
+- Paycheck preview before payday, overtime goal suggestions.
+- Savings goals with progress bars, bill reminders, debt payoff tracker.
+- Real-life rewards (round 4) are tracked in the budget.
+
+## 9. Fitness, body, sleep, food (round 3)
+
+**Fitness:** strength (sets, reps, weight), cardio, routines library, PRs. Cost per workout.
+
+**Body stats:** weight, body fat, measurements, progress photos.
+
+**Sleep:** log bed/wake times or one-tap. Compared to an age-based range (adults 7 to 9 hours),
+adjusted up for heavy training or bulking. Sleep score, weekly sleep debt, feeds VIT, and an
+earlier-bedtime quest when short.
+
+**Meals:** manual food entry first, optional free food database for eating out. The Player
+sets macro targets from a goal. Hitting macros earns food XP.
+
+**Recipes and pantry:** exact-match "what can I make" from pantry ingredients. Pantry updates as
+you cook. Recipes store cost and cost per serving (reusing ingredient prices) to filter by price
+and plan budget meals. Recipe macros auto-calculate, one-tap log, leftovers tracking, expiring
+pantry alerts. Grocery spending connects to the budget.
+
+## 10. Rewards and variety (round 4)
+
+- **Loot drops:** Streak Shield, Double XP Scroll, Cheat Meal Pass.
+- **Gold** currency and the **System Shop** (items, cosmetic themes, body diagram effects).
+- **Real-life rewards** the Player sets, tied to milestones and tracked in the budget.
+- Body diagram glow, aura and frame upgrades by rank.
+- Level-up animations and sounds, Quest Complete screens.
+- **Titles with perks** (for example *Iron Wallet*: +10% WLT XP).
+- **Records / trophy room.**
+- **Random encounters:** up to 15 a month, random count and timing, skippable. Examples: phone in
+  another room for 30 minutes, text someone, 10 slow breaths, write a worry plus one step, walk 5
+  minutes when angry, read 5 pages before scrolling, 3-things grounding, compliment a coworker,
+  tidy a surface, step outside, note to future self, look up something new.
+- Monthly **boss battles**, weekly **events**, 3 to 5 day **dungeons**, **seasonal** events, hidden
+  achievements and titles.
+- **Seasons:** winter/holiday is *bulk season* (budget hard, eat to gain); summer is *shred season*.
+- **Weekly recap:** XP recap, mood patterns, weekly goal.
+
+## 11. Extras (spread across rounds)
+
+Habit tracker, journal, reminders/notifications, weekly recap, Home Screen quick-add, rest days
+that keep streaks, backup to file. Sections connect: grocery spending to meals, streaks unlock
+rewards, cooking at home feeds WLT.
+
+## 12. Feature unlocks
+
+- **Public launch (pinned):** a story-style *Awakening* path that unlocks features gradually
+  ("reach level X or day X"), plus a setting to unlock everything.
+- **Boss's build:** everything unlocked from day one. The code has an `unlockMode` setting
+  (`'all'` by default, `'gradual'` for the future path).
+
+## 13. First launch: Awakening
+
+A guided setup screen that collects: name to be called, age, height, weight, goal weight, pay
+type, hourly wage, expected weekly hours, pay schedule, state, savings goal and macro targets
+(with a suggestion from the goal). Everything else in the app scales from these answers.
+
+---
+
+## Build roadmap
+
+### Round 1: Core loop (this PR)
+- App shell, System Blue theme, bottom navigation, installable offline PWA, GitHub Pages deploy.
+- Awakening setup.
+- Home screen: body diagram with the 8 stats, level, rank, XP, streak.
+- Daily mood / condition check-in (normal, rest, sick, injured).
+- Daily quests: standard + equal number of mental, adapted to mood, custom quests, penalties.
+- XP, Player level, stat levels, rank gates, level-up and rank-up screens.
+- Settings: edit profile, quests per day, sick-day cap, unlock mode, backup export/import, reset.
+
+### Round 2: Money
+Budget and limits, hours log, paycheck and tax preview (federal + Michigan first, all states
+later), overtime suggestions, savings goals, bill reminders, debt tracker. Feeds WLT.
+
+### Round 3: Body and food
+Fitness logging and routines, body stats and progress photos, sleep, meals and macros, recipes,
+pantry, costs per workout and meal. Feeds STR, END, VIT.
+
+### Round 4: Rewards and variety
+Gold, System Shop, loot, cosmetic themes including Ascension, titles, random encounters, events,
+dungeons, boss battles, seasons, weekly recap, records, big challenges, the gradual unlock path.
