@@ -9,6 +9,8 @@ import { PENALTY_QUESTS } from '../data/questPool'
 import { SHOP_ITEMS } from '../data/shop'
 import type { GameState, Profile, QuestDef, Settings, StatKey } from '../game/types'
 import { newMoney } from '../game/money'
+import { newBody } from '../game/body'
+import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
@@ -46,6 +48,8 @@ export function newGame(now = new Date()): GameState {
     gold: 0,
     owned: [],
     money: newMoney(dateKey(now)),
+    body: newBody(),
+    food: newFood(),
   }
 }
 

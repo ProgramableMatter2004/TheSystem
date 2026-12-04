@@ -12,10 +12,14 @@ import type { StatKey } from '../game/types'
 import { nextPayPeriod, previewPaycheck } from '../game/pay'
 import { billsDueSoon, money, shortDate } from '../game/money'
 import { dueText } from './money/helpers'
+import { dayTotals, expiringSoon } from '../game/food'
+import { hoursText } from '../game/body'
+import { scoreFor } from '../state/bodyActions'
+import { addDays } from '../game/dates'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
-export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money') => void; openCheckIn: () => void }) {
+export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel') => void; openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const profile = state.profile!
   const lv = levelFromXp(state.totalXp)
@@ -33,6 +37,11 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
   const period = nextPayPeriod(today, profile.paySchedule, state.money.pay)
   const check = previewPaycheck(period, profile, state.money.pay, state.money.shifts)
   const due = billsDueSoon(state.money.bills, today, 3)
+  // Body readout: food so far, last night's sleep, training this week, food to use up.
+  const eaten = dayTotals(state.food, today)
+  const night = state.body.sleep.find((x) => x.date === today)
+  const trained = state.body.workouts.filter((w) => w.date > addDays(today, -7)).length
+  const expiring = expiringSoon(state.food, today, 1)
 
   return (
     <div className="stack">
@@ -77,6 +86,9 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
         ) : (
           <StatRadar levels={levels} level={lv.level} progress={lv.progress} gateStat={gate?.minStat ?? null} onClick={() => goTo('stats')} />
         )}
+        <button className="link-btn" style={{ display: 'block', margin: '4px auto 0' }} onClick={() => goTo('stats')}>
+          ALL STATS AND RANK GATES →
+        </button>
         {ownsBody && (
           <div className="chips" style={{ justifyContent: 'center', marginTop: 8 }}>
             <button className={`chip ${!showBody ? 'on' : ''}`} onClick={() => update((s) => updateSettings(s, { homeView: 'radar' }))}>
@@ -118,6 +130,36 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
             VIEW ALL QUESTS →
           </button>
         )}
+      </Panel>
+
+      <Panel title="Body" aside={state.body.active ? <span style={{ color: 'var(--stat-str)' }}>WORKOUT IN PROGRESS</span> : undefined}>
+        <button className="tap-panel" onClick={() => goTo('fuel')}>
+          <div className="money-line">
+            <span>Fuel today</span>
+            <span className="mono" style={{ color: 'var(--stat-vit)' }}>
+              {Math.round(eaten.calories)} / {profile.macros.calories} kcal · {Math.round(eaten.protein)} g P
+            </span>
+          </div>
+        </button>
+        <button className="tap-panel" onClick={() => goTo('body')}>
+          <div className="money-line">
+            <span>Last night</span>
+            <span className="mono">{night ? `${hoursText(night.hours)} · score ${scoreFor(state, night)}` : state.body.sleepStarted ? 'sleeping…' : 'not logged'}</span>
+          </div>
+          <div className="money-line">
+            <span>Workouts this week</span>
+            <span className="mono" style={{ color: 'var(--stat-str)' }}>{trained}</span>
+          </div>
+        </button>
+        {expiring.map((x) => (
+          <div key={x.id} className="money-line" style={{ color: x.daysLeft < 0 ? 'var(--danger)' : 'var(--gold)' }}>
+            <span>{x.name}</span>
+            <span className="mono">{x.daysLeft < 0 ? 'expired' : x.daysLeft === 0 ? 'use today' : 'use tomorrow'}</span>
+          </div>
+        ))}
+        <button className="link-btn" onClick={() => goTo(state.body.active || state.body.sleepStarted ? 'body' : 'fuel')}>
+          {state.body.active ? 'BACK TO WORKOUT →' : state.body.sleepStarted ? 'LOG WAKE-UP →' : 'LOG FOOD →'}
+        </button>
       </Panel>
 
       <Panel title="Wealth" aside={`PAYDAY ${shortDate(period.payday).toUpperCase()}`}>

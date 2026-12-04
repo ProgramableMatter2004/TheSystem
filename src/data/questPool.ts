@@ -54,6 +54,9 @@ export const STANDARD_QUESTS: QuestDef[] = [
   q({ id: 'read-30', title: 'Read for 30 minutes', kind: 'standard', category: 'Learning', stats: ['INT'], xp: 25, difficulty: 'hard' }),
 ]
 
+/** Added to the list the morning after a short night (see game/daily.ts). */
+export const SLEEP_EARLY_QUEST: QuestDef = q({ id: 'sleep-early', title: 'Lights out 30 minutes earlier tonight', detail: 'You slept short last night. The System prescribes rest.', kind: 'standard', category: 'Sleep', stats: ['VIT', 'DIS'], xp: 20, difficulty: 'easy', gentle: true })
+
 /** Mental / self-help quests: Mind, Discipline, Wellness, Social, Growth. */
 export const MENTAL_QUESTS: QuestDef[] = [
   // Mind

@@ -1,7 +1,8 @@
 // The daily loop: building today's quest list from the check-in,
 // and settling past days (streaks and penalties).
 import type { BodyPart, Condition, DayLog, GameState, Mood, QuestDef, QuestInstance } from './types'
-import { MENTAL_QUESTS, PENALTY_QUESTS, RECOVERY_QUESTS, STANDARD_QUESTS } from '../data/questPool'
+import { MENTAL_QUESTS, PENALTY_QUESTS, RECOVERY_QUESTS, SLEEP_EARLY_QUEST, STANDARD_QUESTS } from '../data/questPool'
+import { sleepRange } from './body'
 import { seededRandom, weightedPick } from './random'
 import { addDays, monthOf } from './dates'
 
@@ -105,6 +106,12 @@ export function generateQuests(state: GameState, date: string, checkIn: CheckIn)
       rand,
     )[0]
   const standard = spreadCategories(pickStandard, count)
+
+  // Slept short last night (below the healthy range for your age)? Swap one quest for an earlier bedtime.
+  const lastNight = state.body?.sleep.find((x) => x.date === date)
+  if (lastNight && lastNight.hours < sleepRange(state.profile?.age ?? 30).low && !standard.some((d) => d.id === 'bed-on-time')) {
+    standard.splice(Math.max(0, standard.length - 1), 1, SLEEP_EARLY_QUEST)
+  }
 
   // --- Mental quests: same number as standard ---
   const needs = needsFrom(checkIn)

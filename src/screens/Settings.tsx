@@ -6,6 +6,7 @@ import { missing } from '../game/profile'
 import { useGame } from '../state/GameContext'
 import { newGame, updateProfile, updateSettings } from '../state/actions'
 import { backupFile, migrate } from '../state/storage'
+import { exportPhotos, importPhotos } from '../state/photos'
 
 export function Settings() {
   const { state, update, replace, previewAscension, setPreviewAscension } = useGame()
@@ -24,7 +25,7 @@ export function Settings() {
   }
 
   const exportBackup = async () => {
-    const file = backupFile(state)
+    const file = backupFile(state, await exportPhotos(state.body.photos.map((p) => p.id)))
     // On iPhone, the share sheet lets you "Save to Files". Elsewhere, download it.
     if (navigator.canShare?.({ files: [file] })) {
       try {
@@ -44,7 +45,9 @@ export function Settings() {
 
   const importBackup = async (file: File) => {
     try {
-      const data = migrate(JSON.parse(await file.text()))
+      const raw = JSON.parse(await file.text())
+      const data = migrate({ ...raw })
+      await importPhotos(raw?.photoData)
       replace(data)
       setDraft(data.profile ?? draft)
       setMessage('Backup restored.')

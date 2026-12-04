@@ -4,6 +4,8 @@ import type { GameState } from '../game/types'
 import { DEFAULT_SETTINGS, newGame } from './actions'
 import { emptyStatXp } from '../game/stats'
 import { newMoney } from '../game/money'
+import { newBody } from '../game/body'
+import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
 
 const KEY = 'the-system:save'
@@ -39,6 +41,7 @@ export function migrate(data: unknown): GameState {
   const d = data as Partial<GameState>
   if (d.version !== 1) throw new Error('Unknown save version')
   const base = newGame()
+  delete (d as { photoData?: unknown }).photoData // photos from a backup are restored separately
   return {
     ...base,
     ...d,
@@ -52,6 +55,9 @@ export function migrate(data: unknown): GameState {
     gold: d.gold ?? 0,
     owned: d.owned ?? [],
     money: migrateMoney(d),
+    // Saves from before the Body and food update get empty sections.
+    body: { ...newBody(), ...d.body },
+    food: { ...newFood(), ...d.food },
   } as GameState
 }
 
@@ -72,8 +78,9 @@ export async function requestPersistentStorage(): Promise<void> {
 }
 
 /** Turn the save into a downloadable backup file. */
-export function backupFile(state: GameState): File {
-  const blob = JSON.stringify(state, null, 2)
+export function backupFile(state: GameState, photoData: Record<string, string> = {}): File {
+  // Progress photos ride along as text (see photos.ts), under their own key.
+  const blob = JSON.stringify({ ...state, photoData }, null, 2)
   const stamp = new Date().toISOString().slice(0, 10)
   return new File([blob], `the-system-backup-${stamp}.json`, { type: 'application/json' })
 }
