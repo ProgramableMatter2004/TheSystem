@@ -18,6 +18,8 @@ self.addEventListener('activate', (event) => {
 })
 
 // Fetch: pages try the network first (to get updates), then fall back to the cache.
+// 'no-cache' makes the phone ask GitHub for the newest page instead of reusing a copy
+// it saved earlier, so updates show up right away.
 // Everything else (scripts, styles, fonts, icons) comes from the cache first.
 self.addEventListener('fetch', (event) => {
   const req = event.request
@@ -25,7 +27,7 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           const copy = res.clone()
           caches.open(CACHE).then((c) => c.put('./index.html', copy))
