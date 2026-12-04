@@ -39,9 +39,11 @@ function Shell() {
 
   if (!state.profile) return <Awakening />
 
-  const go = (t: Tab | 'adventures') => {
-    setQuestStart(t === 'adventures' ? 'adventures' : 'daily')
-    setTab(t === 'adventures' ? 'quests' : t)
+  // Go to a tab, or straight to a QUESTS section (habits, journal, adventures).
+  const go = (t: Tab | 'adventures' | 'habits' | 'journal') => {
+    const section = t === 'adventures' || t === 'habits' || t === 'journal' ? t : 'daily'
+    setQuestStart(section)
+    setTab(section === 'daily' ? (t as Tab) : 'quests')
     window.scrollTo(0, 0)
   }
   const openCheckIn = () => setCheckInOpen(true)

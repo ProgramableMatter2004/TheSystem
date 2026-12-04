@@ -18,7 +18,7 @@ export function mealForHour(hour: number): MealSlot {
 }
 
 export function newFood(): FoodState {
-  return { entries: [], saved: [], ingredients: [], recipes: [], leftovers: [], leftoverDays: 4, claimed: [] }
+  return { entries: [], saved: [], meals: [], ingredients: [], recipes: [], leftovers: [], leftoverDays: 4, claimed: [] }
 }
 
 export const ZERO: Macros = { calories: 0, protein: 0, carbs: 0, fat: 0 }

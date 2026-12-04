@@ -33,6 +33,8 @@ export interface Settings {
   questsPerDay: number // standard quests per day, 3 to 5. Mental quests match this number.
   sickDayCap: number // soft cap per calendar month
   homeView: 'radar' | 'body' // which stat picture Home shows ('body' needs the Body Scan item)
+  /** Built-in quests the Player switched off in the quest pool browser (ids). */
+  hiddenQuests: string[]
 }
 
 /** 1 = Rough ... 5 = Great */
@@ -127,6 +129,12 @@ export interface GameState {
   rewards: RewardsState
   /** Encounters, dungeons, bosses, challenges, weekly goals and achievements (round 4). */
   adventure: AdventureState
+  /** Habit tracker (round 5). */
+  habits: HabitState
+  /** Private journal (round 5). */
+  journal: JournalState
+  /** In-app reminders and the backup reminder (round 5). */
+  reminders: RemindersState
 }
 
 // ===== Money (round 2) =====
@@ -399,9 +407,26 @@ export interface Leftover extends Macros {
   expires: string
 }
 
+/** One food inside a saved meal. Macros and cost are the totals for that food (already times servings). */
+export interface MealItem extends Macros {
+  name: string
+  servings: number
+  cost: number
+  source: FoodSource
+}
+
+/** A meal the Player saved ("My usual breakfast"): several foods logged with one tap. */
+export interface CustomMeal {
+  id: string
+  name: string
+  items: MealItem[]
+}
+
 export interface FoodState {
   entries: FoodEntry[]
   saved: SavedFood[]
+  /** Saved meals for one-tap logging (round 5). */
+  meals: CustomMeal[]
   ingredients: Ingredient[]
   recipes: Recipe[]
   leftovers: Leftover[]
@@ -541,4 +566,70 @@ export interface AdventureState {
   /** Achievement id -> the day it was earned. */
   achievements: Record<string, string>
   claimed: string[]
+}
+
+// ===== Habits, journal and reminders (round 5) =====
+
+/** 'build' = a habit to do ("Floss"). 'quit' = a habit to stay away from ("No vaping"): tick it when you stayed clean. */
+export type HabitKind = 'build' | 'quit'
+
+export interface Habit {
+  id: string
+  name: string
+  kind: HabitKind
+  /** The stat ticking it feeds. */
+  stat: StatKey
+  /** Days of the week it's scheduled, 0 = Sunday ... 6 = Saturday. All seven = every day. */
+  days: number[]
+  created: string
+  /** Archived habits keep their history but leave the daily list. */
+  archived: boolean
+}
+
+export interface HabitState {
+  list: Habit[]
+  /** Date -> ids of habits ticked that day. */
+  log: Record<string, string[]>
+  /** Keys of rewards already paid out. */
+  claimed: string[]
+}
+
+export interface JournalEntry {
+  id: string
+  date: string
+  /** When it was written (ISO time). */
+  at: string
+  text: string
+  mood: Mood | null
+  /** The prompt it answers, if one was used. */
+  prompt?: string
+}
+
+export interface JournalState {
+  entries: JournalEntry[]
+  claimed: string[]
+}
+
+/** A reminder the Player sets ("Take vitamins, 8:00, every day"). */
+export interface Reminder {
+  id: string
+  title: string
+  time: string // 'HH:MM'
+  /** 0 = Sunday ... 6 = Saturday. */
+  days: number[]
+  on: boolean
+}
+
+/** The reminders the System makes by itself. Each can be switched off. */
+export type BuiltInReminder = 'quests' | 'habits' | 'bedtime' | 'bills' | 'backup' | 'journal'
+
+export interface RemindersState {
+  list: Reminder[]
+  builtIn: Record<BuiltInReminder, boolean>
+  /** Reminder id -> the day it was dismissed (it comes back on its next day). */
+  dismissed: Record<string, string>
+  /** Last day a backup file was saved. */
+  lastBackup: string | null
+  /** Nudge to back up after this many days. */
+  backupEvery: number
 }

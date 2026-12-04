@@ -69,6 +69,22 @@ function spreadCategories(picker: (exclude: Set<string>) => QuestDef | undefined
   return chosen
 }
 
+/**
+ * Freshness: quests handed out in the last few days are less likely to come back, so each day
+ * feels new while favorites still rotate in now and then.
+ * Yesterday's quests are 10x less likely, 2 days ago 3x less, 3 days ago a bit less.
+ */
+export const RECENT_WEIGHTS = [0.1, 0.35, 0.7]
+
+/** Quest id -> how many days ago it was last handed out (1 = yesterday), for the last 3 days. */
+export function recentQuests(state: GameState, date: string): Map<string, number> {
+  const recent = new Map<string, number>()
+  for (let ago = RECENT_WEIGHTS.length; ago >= 1; ago--) {
+    for (const q of state.days[addDays(date, -ago)]?.quests ?? []) recent.set(q.defId, ago)
+  }
+  return recent
+}
+
 export function generateQuests(state: GameState, date: string, checkIn: CheckIn): QuestInstance[] {
   const rand = seededRandom(`${date}|${checkIn.mood}|${checkIn.condition}|${checkIn.tags.join(',')}`)
   const { condition, injuredPart, mood } = checkIn
@@ -80,7 +96,14 @@ export function generateQuests(state: GameState, date: string, checkIn: CheckIn)
   if (sick) count = 2
 
   const custom = state.customQuests
+  const hidden = new Set(state.settings.hiddenQuests ?? [])
+  const recent = recentQuests(state, date)
+  const freshness = (d: QuestDef) => {
+    const ago = recent.get(d.id)
+    return ago ? RECENT_WEIGHTS[ago - 1] : 1
+  }
   const usable = (d: QuestDef) => {
+    if (hidden.has(d.id)) return false
     if (condition === 'injured' && injuredPart && d.bodyPart === injuredPart) return false
     if (resting && d.physical) return false
     if (sick && !d.gentle) return false
@@ -100,7 +123,7 @@ export function generateQuests(state: GameState, date: string, checkIn: CheckIn)
         if (exclude.has(`cat:${d.category}`)) w *= 0.15
         if (resting && d.recovery) w *= 4 // make sure recovery quests show up
         if (d.custom) w *= 1.5 // the Player's own quests come up a bit more often
-        return w
+        return w * freshness(d)
       },
       1,
       rand,
@@ -126,7 +149,7 @@ export function generateQuests(state: GameState, date: string, checkIn: CheckIn)
         if (d.helps?.some((h) => needs.has(h))) w *= 3
         if (exclude.has(`cat:${d.category}`)) w *= 0.3
         if (d.custom) w *= 1.5
-        return w
+        return w * freshness(d)
       },
       1,
       rand,

@@ -93,7 +93,9 @@
 }
 :root[data-theme='daybreak'] .field input,
 :root[data-theme='daybreak'] .field select,
-:root[data-theme='daybreak'] .field textarea { background: #ffffff; }
+:root[data-theme='daybreak'] .field textarea,
+:root[data-theme='daybreak'] .journal-text { background: #ffffff; }
+:root[data-theme='daybreak'] .habit-check, :root[data-theme='daybreak'] .habit-cell.done { color: #fff; }
 :root[data-theme='daybreak'] .alert-warning { color: var(--danger); }
 :root[data-theme='daybreak'] .quest.done .quest-box { color: #fff; }
 

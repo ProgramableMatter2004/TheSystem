@@ -332,3 +332,25 @@ an Adventure panel (event, boss HP, dungeon) and any waiting encounter. Rules in
   season trophies. New titles: Clean Slate, The Seventy-Five, Boss Hunter, Gate Delver.
 
 (The gradual unlock path stays pinned for the public launch.)
+
+### Round 5: Habits, journal, reminders, meals, and a bigger quest pool (built)
+- **Daily quests:** a completed quest clears off the list for the rest of the day (tucked under
+  "Completed today", where a mistaken tap can be undone). Each check-in draws a fresh set:
+  quests from yesterday are 10x less likely, 2 days ago ~3x, 3 days ago a little less, so
+  favorites still rotate back in. The pool is 241 quests (129 body & life, 87 mind, 14 rest/sick,
+  10 penalties) in `src/data/questPool.ts`. QUESTS › Daily › System quest pool lets the Player
+  switch off any built-in quest (`settings.hiddenQuests`).
+- **Habits** (QUESTS › Habits, also tickable on STATUS): build or quit habits, any days of the
+  week, streaks that skip unscheduled days, a 7-day grid (tap to fix a forgotten day), best
+  streak and 30-day rate. +5 XP per tick to the habit's stat (30/day cap), streak bonuses at
+  7/30/100 days. Never any penalties.
+- **Journal** (QUESTS › Journal): prompt of the day (gentle prompts on rough days), mood tag,
+  search, edit/delete. +10 INT/SPR once a day for 15+ words; 100+ words clears a "Journal for 10
+  minutes" quest.
+- **Reminders** (SYSTEM › Reminders, shown on STATUS as System alerts): your own reminders by time
+  and weekday, plus built-in nudges (quests left after 7 PM, habits after 8 PM, bedtime, bills
+  due, backup, optional journal). iPhone web apps can't fire a timed notification on their own,
+  so alerts appear when the app is open; "Add to Calendar" exports a repeating calendar event with
+  an alert for a real phone notification.
+- **Backup reminder:** every 7 days by default (3/7/14/30), with a one-tap "Back up now".
+- **My meals** (FUEL › Today): save a meal slot's foods as a meal, then log it all with one tap.

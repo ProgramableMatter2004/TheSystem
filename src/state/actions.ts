@@ -15,6 +15,9 @@ import { dateKey } from '../game/dates'
 import { clearDayLoot, newRewards, xpBoost } from '../game/rewards'
 import { COSMETICS } from '../data/cosmetics'
 import { newAdventure } from '../game/adventure'
+import { newHabits } from '../game/habits'
+import { newJournal } from '../game/journal'
+import { newReminders } from '../game/reminders'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
 export const DAILY_CLEAR_XP = 25 // DIS XP for clearing every quest
@@ -30,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   questsPerDay: 3,
   sickDayCap: 7,
   homeView: 'radar',
+  hiddenQuests: [],
 }
 
 export function newGame(now = new Date()): GameState {
@@ -55,6 +59,9 @@ export function newGame(now = new Date()): GameState {
     food: newFood(),
     rewards: newRewards(),
     adventure: newAdventure(),
+    habits: newHabits(),
+    journal: newJournal(),
+    reminders: newReminders(),
   }
 }
 
@@ -193,4 +200,10 @@ export function buyItem(state: GameState, id: string): GameState {
   const item = SHOP_ITEMS.find((i) => i.id === id) ?? COSMETICS.find((c) => c.id === id)
   if (!item || item.price === null || item.price <= 0 || state.owned.includes(id) || state.gold < item.price) return state
   return { ...state, gold: state.gold - item.price, owned: [...state.owned, id] }
+}
+
+/** Switch a built-in quest off (or back on) for future daily draws. */
+export function toggleHiddenQuest(state: GameState, id: string): GameState {
+  const hidden = state.settings.hiddenQuests ?? []
+  return updateSettings(state, { hiddenQuests: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id] })
 }

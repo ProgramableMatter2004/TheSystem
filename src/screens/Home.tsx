@@ -18,13 +18,16 @@ import { scoreFor } from '../state/bodyActions'
 import { addDays } from '../game/dates'
 import { titleById } from '../data/titles'
 import { EncounterCard } from './quests/Adventures'
+import { Alerts } from '../components/Alerts'
+import { habitsFor, isDone } from '../game/habits'
+import { toggleHabit } from '../state/habitActions'
 import { activeDungeon, bossDamage, bossFor, dungeonDays, weeklyEvent } from '../game/adventure'
 import { DUNGEONS } from '../data/adventure'
 import { monthOf } from '../game/dates'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
-export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel' | 'adventures') => void; openCheckIn: () => void }) {
+export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel' | 'adventures' | 'habits' | 'journal') => void; openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const profile = state.profile!
   const lv = levelFromXp(state.totalXp)
@@ -56,6 +59,9 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
   const runDef = run && DUNGEONS.find((d) => d.id === run.defId)
   const runDone = run ? dungeonDays(state, run).filter((d) => d.met).length : 0
   const doubleXp = state.rewards.doubleXpDate === today
+  // Habits due today, tap to tick.
+  const habits = habitsFor(state.habits, today)
+  const habitsDone = habits.filter((h) => isDone(state.habits, h.id, today)).length
 
   return (
     <div className="stack">
@@ -63,6 +69,8 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
         <span>SYSTEM // {state.ascended ? 'ASCENDED' : 'ONLINE'}</span>
         <span>DAY {String(dayNumber).padStart(3, '0')}</span>
       </div>
+
+      <Alerts goTo={(where) => goTo(where)} />
 
       <Panel hero>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
@@ -156,6 +164,25 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
           </button>
         )}
       </Panel>
+
+      {habits.length > 0 && (
+        <Panel title="Habits" aside={`${habitsDone} / ${habits.length}`}>
+          <div className="chips">
+            {habits.map((h) => {
+              const on = isDone(state.habits, h.id, today)
+              return (
+                <button key={h.id} className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => update((s) => toggleHabit(s, today, h.id))}>
+                  {on ? '✓ ' : ''}
+                  {h.name}
+                </button>
+              )
+            })}
+          </div>
+          <button className="link-btn" onClick={() => goTo('habits')}>
+            HABIT TRACKER →
+          </button>
+        </Panel>
+      )}
 
       <Panel title="Adventure">
         <button className="tap-panel" onClick={() => goTo('adventures')}>
