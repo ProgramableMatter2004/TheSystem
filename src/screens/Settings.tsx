@@ -104,6 +104,9 @@ export function Settings() {
 
       <Panel title="Theme" aside={state.ascended ? 'Ascension earned' : 'System Blue'}>
         <p className="hint" style={{ marginTop: 0 }}>
+          Themes, auras, frames, rank badges and level-up packs live in the Shop under Looks.
+        </p>
+        <p className="hint">
           {state.ascended
             ? 'You reached rank S and level 100. The violet Ascension theme is yours for good.'
             : 'Reach rank S and level 100 to earn Ascension: the whole System turns violet and black, permanently.'}

@@ -64,7 +64,7 @@ export function RankBadge({ rank, size = 'md' }: { rank: Rank; size?: 'md' | 'xl
       className="rank-badge"
       role="img"
       aria-label={`Rank ${rank}`}
-      style={{ borderColor: c, boxShadow: `0 0 18px color-mix(in srgb, ${c} 35%, transparent) inset`, padding: xl ? '14px 28px' : undefined }}
+      style={{ ['--rc' as string]: c, borderColor: c, boxShadow: `0 0 18px color-mix(in srgb, ${c} 35%, transparent) inset`, padding: xl ? '14px 28px' : undefined }}
     >
       <span className="mono">RANK</span>
       <b style={{ color: c, textShadow: `0 0 12px ${c}`, fontSize: xl ? '4rem' : undefined }}>{rank}</b>

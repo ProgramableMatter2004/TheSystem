@@ -80,7 +80,9 @@ export function settleFoodDay(s: GameState, today: string): GameState {
   const key = `cal:${day}`
   if (s.food.claimed.includes(key) || s.food.claimed.includes(`calchecked:${day}`)) return s
   const target = s.profile?.macros.calories ?? 0
-  if (dayEntries(s.food, day).length > 0 && caloriesOnTarget(dayTotals(s.food, day).calories, target)) {
+  // A Cheat Meal Pass day counts as on target.
+  const cheat = s.rewards?.cheatMealDates.includes(day)
+  if (dayEntries(s.food, day).length > 0 && (cheat || caloriesOnTarget(dayTotals(s.food, day).calories, target))) {
     return reward(s, key, FOOD_XP.calories, ['VIT', 'DIS'])
   }
   return setFood(s, { claimed: [...s.food.claimed, `calchecked:${day}`] })

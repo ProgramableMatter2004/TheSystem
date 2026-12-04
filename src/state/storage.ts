@@ -7,6 +7,7 @@ import { newMoney } from '../game/money'
 import { newBody } from '../game/body'
 import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
+import { newRewards } from '../game/rewards'
 
 const KEY = 'the-system:save'
 
@@ -58,7 +59,15 @@ export function migrate(data: unknown): GameState {
     // Saves from before the Body and food update get empty sections.
     body: { ...newBody(), ...d.body },
     food: { ...newFood(), ...d.food },
+    // Saves from before the Rewards update start with an empty bag.
+    rewards: migrateRewards(d),
   } as GameState
+}
+
+function migrateRewards(d: Partial<GameState>): GameState['rewards'] {
+  const base = newRewards()
+  if (!d.rewards) return base
+  return { ...base, ...d.rewards, loot: { ...base.loot, ...d.rewards.loot }, equipped: { ...base.equipped, ...d.rewards.equipped } }
 }
 
 /** Saves from before the Money update get a fresh Money tab (with their savings goal). */

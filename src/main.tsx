@@ -8,13 +8,18 @@ import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-600.css'
 import './theme.css'
 import './app.css'
+import './cosmetics.css'
 import App from './App.tsx'
+import { unlockAudio } from './state/sound'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 )
+
+// iPhone only plays sound after a tap: wake the audio engine on the first one.
+window.addEventListener('pointerdown', unlockAudio, { once: true })
 
 // The service worker caches the app so it opens with no internet.
 // Only in the built app: during development it would cache stale files.

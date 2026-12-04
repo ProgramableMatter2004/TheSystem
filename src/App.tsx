@@ -9,6 +9,7 @@ import { Settings } from './screens/Settings'
 import { CheckIn } from './screens/CheckIn'
 import { QuestAlert } from './screens/QuestAlert'
 import { Celebration } from './components/Celebration'
+import { Notices } from './components/Notices'
 import { IconBody, IconFuel, IconMoney, IconQuests, IconSettings, IconShop, IconStatus } from './components/Icons'
 import { Money } from './screens/Money'
 import { Shop } from './screens/Shop'
@@ -83,6 +84,7 @@ function Shell() {
       )}
       {alertOpen && <QuestAlert onAccept={() => setAlertOpen(false)} />}
       <Celebration />
+      <Notices />
     </>
   )
 }

@@ -170,9 +170,21 @@ export function settlePastDays(state: GameState, today: string): GameState {
   const pending = [...state.pendingPenalties]
   let streak = state.streak
   const days = { ...state.days }
+  let rewards = state.rewards
 
   const owe = (date: string) => {
-    streak = 0
+    if (streak > 0 && rewards.loot['streak-shield'] > 0) {
+      // A Streak Shield takes the hit: the streak survives (the penalty still comes).
+      rewards = {
+        ...rewards,
+        loot: { ...rewards.loot, 'streak-shield': rewards.loot['streak-shield'] - 1 },
+        shieldDates: [...rewards.shieldDates, date],
+        notices: [...rewards.notices, { id: `shield-${date}`, kind: 'loot' as const, title: 'Streak Shield used', detail: `You missed ${date}. The shield broke, but your ${streak}-day streak lives.` }],
+      }
+    } else {
+      if (streak > 0 && !rewards.claimed.includes('streak-lost')) rewards = { ...rewards, claimed: [...rewards.claimed, 'streak-lost'] }
+      streak = 0
+    }
     if (pending.length < MAX_PENDING_PENALTIES) pending.push(penaltyFor(date))
   }
 
@@ -193,5 +205,5 @@ export function settlePastDays(state: GameState, today: string): GameState {
     if (missedAny) owe(addDays(today, -1))
   }
 
-  return { ...state, days, streak, pendingPenalties: pending, lastSeenDate: today }
+  return { ...state, days, streak, pendingPenalties: pending, lastSeenDate: today, rewards }
 }

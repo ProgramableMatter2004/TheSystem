@@ -3,10 +3,10 @@ import { Panel, RankBadge, Segments } from '../components/ui'
 import { StatRadar } from '../components/StatRadar'
 import { BodyScan } from '../components/BodyScan'
 import { useGame } from '../state/GameContext'
-import { toggleQuest, updateSettings } from '../state/actions'
+import { questAward, toggleQuest, updateSettings } from '../state/actions'
 import { levelFromXp, nextGate, statLevelFromXp } from '../game/progression'
 import { STATS, STAT_KEYS } from '../game/stats'
-import { MOOD_LABELS, isCleared, xpMultiplier } from '../game/daily'
+import { MOOD_LABELS, isCleared } from '../game/daily'
 import { daysBetween, dateKey } from '../game/dates'
 import type { StatKey } from '../game/types'
 import { nextPayPeriod, previewPaycheck } from '../game/pay'
@@ -16,6 +16,7 @@ import { dayTotals, expiringSoon } from '../game/food'
 import { hoursText } from '../game/body'
 import { scoreFor } from '../state/bodyActions'
 import { addDays } from '../game/dates'
+import { titleById } from '../data/titles'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
@@ -42,6 +43,8 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
   const night = state.body.sleep.find((x) => x.date === today)
   const trained = state.body.workouts.filter((w) => w.date > addDays(today, -7)).length
   const expiring = expiringSoon(state.food, today, 1)
+  const title = titleById(state.rewards.activeTitle)
+  const doubleXp = state.rewards.doubleXpDate === today
 
   return (
     <div className="stack">
@@ -55,6 +58,7 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
           <div style={{ minWidth: 0 }}>
             <div className="label">Player</div>
             <h1 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{profile.name}</h1>
+            {title && <div className="title-tag">{title.name}</div>}
           </div>
           <RankBadge rank={state.rank} />
         </div>
@@ -67,6 +71,11 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
           </span>
         </div>
         <Segments value={lv.progress} />
+        {doubleXp && (
+          <div style={{ marginTop: 8 }}>
+            <span className="boost-tag">DOUBLE XP ACTIVE TODAY</span>
+          </div>
+        )}
         <div className="home-meta">
           <span>
             Streak <b>{state.streak}</b>
@@ -81,11 +90,14 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
       </Panel>
 
       <Panel title="Stats" aside={gate ? `Rank ${gate.rank} gate: all ${gate.minStat}+` : 'All gates cleared'}>
-        {showBody ? (
-          <BodyScan levels={levels} onClick={() => goTo('stats')} />
-        ) : (
-          <StatRadar levels={levels} level={lv.level} progress={lv.progress} gateStat={gate?.minStat ?? null} onClick={() => goTo('stats')} />
-        )}
+        {/* The aura (Shop > Gear) and rank glow wrap the stats picture. */}
+        <div className="stats-aura">
+          {showBody ? (
+            <BodyScan levels={levels} onClick={() => goTo('stats')} />
+          ) : (
+            <StatRadar levels={levels} level={lv.level} progress={lv.progress} gateStat={gate?.minStat ?? null} onClick={() => goTo('stats')} />
+          )}
+        </div>
         <button className="link-btn" style={{ display: 'block', margin: '4px auto 0' }} onClick={() => goTo('stats')}>
           ALL STATS AND RANK GATES →
         </button>
@@ -119,7 +131,7 @@ export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | '
                 <span className="quest-mini-box" aria-hidden="true" />
                 <span className="quest-mini-title">{q.title}</span>
                 <span className="mono quest-mini-xp" style={{ color: STATS[q.stats[0]].color }}>
-                  {q.stats[0]} +{Math.max(1, Math.round(q.xp * xpMultiplier(day.condition)))}
+                  {q.stats[0]} +{questAward(state, today, q)}
                 </span>
               </button>
             ))}

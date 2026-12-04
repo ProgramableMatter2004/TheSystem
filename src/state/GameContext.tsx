@@ -8,12 +8,20 @@ import { levelFromXp } from '../game/progression'
 import { dateKey } from '../game/dates'
 import { settleMoneyMonth } from './moneyActions'
 import { settleFoodDay } from './foodActions'
+import { activeTheme, awardUnlocks } from '../game/rewards'
+import { playLevelSound } from './sound'
 
 /**
  * Everything that happens when a new day starts: quest streaks and penalties,
  * the monthly budget check, and yesterday's calorie check.
  */
-const settle = (s: GameState, today: string) => settleFoodDay(settleMoneyMonth(settlePastDays(s, today), today), today)
+const settle = (s: GameState, today: string) => awardUnlocks(settleFoodDay(settleMoneyMonth(settlePastDays(s, today), today), today), today)
+
+/** Theme colors for the phone's status bar. */
+const BAR_COLORS: Record<string, string> = {
+  blue: '#020409', ascension: '#030106', crimson: '#0a0204', frost: '#030812', shadow: '#000000', verdant: '#020904',
+  golden: '#070502', neon: '#0a0212', daybreak: '#eef3f9', starfall: '#02030d', eclipse: '#050200',
+}
 
 export type Celebration = { type: 'level'; level: number } | { type: 'rank'; rank: Rank } | { type: 'ascension' }
 
@@ -42,12 +50,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [previewAscension, setPreviewAscension] = useState(false)
   const prev = useRef({ level: levelFromXp(state.totalXp).level, rank: state.rank, ascended: state.ascended })
 
-  // Switch the whole app to violet and black once Ascension is earned (or previewed).
+  // Apply the equipped theme and cosmetics to the whole app (theme.css reads these attributes).
+  // Ascension turns everything violet once earned, unless the Player picked another theme.
+  const theme = previewAscension ? 'ascension' : activeTheme(state)
+  const { frame, badge, aura } = state.rewards.equipped
   useEffect(() => {
-    const ascension = state.ascended || previewAscension
-    document.documentElement.dataset.theme = ascension ? 'ascension' : 'blue'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ascension ? '#030106' : '#020409')
-  }, [state.ascended, previewAscension])
+    const root = document.documentElement
+    root.dataset.theme = theme
+    root.dataset.frame = frame
+    root.dataset.badge = badge
+    root.dataset.aura = aura
+    root.dataset.rank = state.rank
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLORS[theme] ?? '#020409')
+  }, [theme, frame, badge, aura, state.rank])
 
   // Save after every change.
   useEffect(() => saveState(state), [state])
@@ -58,7 +73,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (state.ascended && !prev.current.ascended) setCelebration({ type: 'ascension' })
     else if (state.rank !== prev.current.rank) setCelebration({ type: 'rank', rank: state.rank })
     else if (level > prev.current.level) setCelebration({ type: 'level', level })
+    if (level > prev.current.level || state.rank !== prev.current.rank || (state.ascended && !prev.current.ascended)) {
+      if (state.rewards.equipped.sound) playLevelSound(state.rewards.equipped.levelFx)
+    }
     prev.current = { level, rank: state.rank, ascended: state.ascended }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.totalXp, state.rank, state.ascended])
 
   // When the app comes back after midnight, roll over to the new day.
@@ -76,7 +95,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const update = useCallback((change: (s: GameState) => GameState) => setState(change), [])
+  // After every change, check for anything newly earned (titles, earned themes, loot, rewards).
+  const update = useCallback((change: (s: GameState) => GameState) => setState((s) => awardUnlocks(change(s), dateKey())), [])
   const replace = useCallback((s: GameState) => {
     prev.current = { level: levelFromXp(s.totalXp).level, rank: s.rank, ascended: s.ascended }
     setState(s)

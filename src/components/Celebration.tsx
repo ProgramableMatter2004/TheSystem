@@ -3,11 +3,28 @@ import { useGame } from '../state/GameContext'
 import { Panel, RankBadge, SysTag } from './ui'
 
 export function Celebration() {
-  const { celebration, dismissCelebration } = useGame()
+  const { celebration, dismissCelebration, state } = useGame()
   if (!celebration) return null
+  // The level-up pack (Shop > Gear) picks the animation.
+  const fx = state.rewards.equipped.levelFx
   return (
-    <div className="overlay celebrate" role="dialog" aria-modal="true">
+    <div className={`overlay celebrate fx-${fx}`} role="dialog" aria-modal="true">
       <div className="celebrate-ring" aria-hidden="true" />
+      {fx === 'shatter' && (
+        <div className="fx-shards" aria-hidden="true">
+          {Array.from({ length: 14 }, (_, i) => (
+            <i key={i} style={{ ['--a' as string]: `${i * (360 / 14)}deg`, ['--d' as string]: `${120 + (i % 3) * 50}px` }} />
+          ))}
+        </div>
+      )}
+      {fx === 'surge' && <div className="fx-beam" aria-hidden="true" />}
+      {fx === 'bloom' && (
+        <div className="fx-bloom" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
       <Panel hero>
         <div className="celebrate-inner">
           <SysTag>System notice</SysTag>
