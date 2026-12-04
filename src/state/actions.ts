@@ -3,18 +3,26 @@
 // which keeps React happy and makes the rules easy to test.
 import type { CheckIn } from '../game/daily'
 import { generateQuests, isCleared, xpMultiplier } from '../game/daily'
-import { higherRank, rankFromProgress } from '../game/progression'
+import { MAX_LEVEL, higherRank, levelFromXp, rankFromProgress } from '../game/progression'
 import { emptyStatXp } from '../game/stats'
 import { PENALTY_QUESTS } from '../data/questPool'
+import { SHOP_ITEMS } from '../data/shop'
 import type { GameState, Profile, QuestDef, Settings, StatKey } from '../game/types'
 
 export const CHECK_IN_XP = 5 // SPR XP for checking in
 export const DAILY_CLEAR_XP = 25 // DIS XP for clearing every quest
 
+/** Gold paid for XP earned: 1 Gold per 5 XP. The daily clear bonus pays double. */
+export function goldFor(xp: number): number {
+  return Math.round(xp / 5)
+}
+const addGold = (s: GameState, amount: number): GameState => ({ ...s, gold: Math.max(0, s.gold + amount) })
+
 export const DEFAULT_SETTINGS: Settings = {
   unlockMode: 'all', // Boss's build: everything open from day one
   questsPerDay: 3,
   sickDayCap: 7,
+  homeView: 'radar',
 }
 
 export function newGame(now = new Date()): GameState {
@@ -32,6 +40,9 @@ export function newGame(now = new Date()): GameState {
     customQuests: [],
     pendingPenalties: [],
     lastSeenDate: null,
+    ascended: false,
+    gold: 0,
+    owned: [],
   }
 }
 
@@ -50,7 +61,9 @@ export function grantXp(state: GameState, xp: number, stats: StatKey[]): GameSta
   }
   const totalXp = Math.max(0, state.totalXp + xp)
   const rank = higherRank(state.rank, rankFromProgress(totalXp, statXp))
-  return { ...state, totalXp, statXp, rank }
+  // Ascension: rank S at level 100. Once earned it is never taken away.
+  const ascended = state.ascended || (rank === 'S' && levelFromXp(totalXp).level >= MAX_LEVEL)
+  return { ...state, totalXp, statXp, rank, ascended }
 }
 
 export function completeAwakening(state: GameState, profile: Profile, today: string): GameState {
@@ -113,12 +126,14 @@ export function toggleQuest(state: GameState, today: string, uid: string): GameS
     q.uid === uid ? { ...q, done: !q.done, awarded: q.done ? 0 : award } : q,
   )
   let next = grantXp(state, award, quest.stats)
+  next = addGold(next, Math.sign(award) * goldFor(Math.abs(award)))
   let updatedDay = { ...day, quests }
 
   const nowCleared = isCleared(updatedDay)
   if (!wasCleared && nowCleared) {
     const bonus = Math.round(DAILY_CLEAR_XP * mult)
     next = grantXp(next, bonus, ['DIS'])
+    next = addGold(next, goldFor(bonus) * 2)
     updatedDay = { ...updatedDay, clearBonusAwarded: bonus }
     // Sick days freeze the streak: they neither add to it nor break it.
     if (day.condition !== 'sick') {
@@ -127,6 +142,7 @@ export function toggleQuest(state: GameState, today: string, uid: string): GameS
     }
   } else if (wasCleared && !nowCleared) {
     next = grantXp(next, -day.clearBonusAwarded, ['DIS'])
+    next = addGold(next, -goldFor(day.clearBonusAwarded) * 2)
     updatedDay = { ...updatedDay, clearBonusAwarded: 0 }
     if (day.condition !== 'sick') next = { ...next, streak: Math.max(0, next.streak - 1) }
   }
@@ -141,4 +157,11 @@ export function addCustomQuest(state: GameState, quest: Omit<QuestDef, 'id' | 'c
 
 export function removeCustomQuest(state: GameState, id: string): GameState {
   return { ...state, customQuests: state.customQuests.filter((q) => q.id !== id) }
+}
+
+/** Buy a shop item if the Player can afford it and doesn't own it yet. */
+export function buyItem(state: GameState, id: string): GameState {
+  const item = SHOP_ITEMS.find((i) => i.id === id)
+  if (!item || state.owned.includes(id) || state.gold < item.price) return state
+  return { ...state, gold: state.gold - item.price, owned: [...state.owned, id] }
 }

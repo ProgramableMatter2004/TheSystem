@@ -8,7 +8,7 @@ import { newGame, updateProfile, updateSettings } from '../state/actions'
 import { backupFile, migrate } from '../state/storage'
 
 export function Settings() {
-  const { state, update, replace } = useGame()
+  const { state, update, replace, previewAscension, setPreviewAscension } = useGame()
   const [draft, setDraft] = useState(state.profile!)
   const [saved, setSaved] = useState(false)
   const [message, setMessage] = useState('')
@@ -97,6 +97,19 @@ export function Settings() {
           </div>
           <span className="hint">The gradual path is for the public version. More features arrive in later updates.</span>
         </div>
+      </Panel>
+
+      <Panel title="Theme" aside={state.ascended ? 'Ascension earned' : 'System Blue'}>
+        <p className="hint" style={{ marginTop: 0 }}>
+          {state.ascended
+            ? 'You reached rank S and level 100. The violet Ascension theme is yours for good.'
+            : 'Reach rank S and level 100 to earn Ascension: the whole System turns violet and black, permanently.'}
+        </p>
+        {!state.ascended && (
+          <button className="btn ghost block" onClick={() => setPreviewAscension(!previewAscension)}>
+            {previewAscension ? 'End preview' : 'Preview Ascension'}
+          </button>
+        )}
       </Panel>
 
       <Panel title="Backup">

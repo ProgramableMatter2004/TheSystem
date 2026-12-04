@@ -32,6 +32,7 @@ export interface Settings {
   unlockMode: 'all' | 'gradual'
   questsPerDay: number // standard quests per day, 3 to 5. Mental quests match this number.
   sickDayCap: number // soft cap per calendar month
+  homeView: 'radar' | 'body' // which stat picture Home shows ('body' needs the Body Scan item)
 }
 
 /** 1 = Rough ... 5 = Great */
@@ -109,6 +110,11 @@ export interface GameState {
   customQuests: QuestDef[]
   /** Penalty quests waiting to be added to the next day. */
   pendingPenalties: QuestDef[]
+  gold: number
+  /** Shop item ids the Player has bought. */
+  owned: string[]
+  /** Reached rank S and level 100: the Ascension theme is unlocked for good. */
+  ascended: boolean
   /** Last day the app was opened. Used to notice skipped days. */
   lastSeenDate: string | null
 }

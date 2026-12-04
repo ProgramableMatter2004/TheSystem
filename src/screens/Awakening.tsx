@@ -1,6 +1,6 @@
 // First launch. The System "detects" a new Player and walks them through setup.
 import { useEffect, useState } from 'react'
-import { Panel, SysTag } from '../components/ui'
+import { Panel } from '../components/ui'
 import { ProfileForm } from '../components/ProfileForm'
 import { blankProfile, missing, type Section } from '../game/profile'
 import { useGame } from '../state/GameContext'
@@ -48,16 +48,16 @@ export function Awakening() {
   return (
     <div className="app awakening">
       <div className="stack">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <SysTag>System</SysTag>
-          <span className="hint">
+        <div className="topline">
+          <span>SYSTEM // REGISTRATION</span>
+          <span>
             {step + 1} / {STEPS.length}
           </span>
         </div>
 
         {step === 0 && (
-          <Panel key="intro" title="Notice">
-            <p className="display" style={{ fontSize: '0.95rem', lineHeight: 1.7, minHeight: '7em' }}>
+          <Panel key="intro" hero title="System notice">
+            <p className="mono" style={{ fontSize: '0.95rem', lineHeight: 1.7, minHeight: '7em', color: 'var(--text-strong)' }}>
               <Typewriter text="A new Player has been detected. You have been granted access to the System. Complete registration to awaken." />
             </p>
             <p className="hint">
@@ -88,8 +88,8 @@ export function Awakening() {
         )}
 
         {step === STEPS.length - 1 && (
-          <Panel key="done" title="Registration complete">
-            <p className="display" style={{ fontSize: '0.95rem', lineHeight: 1.7 }}>
+          <Panel key="done" hero title="Registration complete">
+            <p className="mono" style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--text-strong)' }}>
               <Typewriter text={`Welcome, ${profile.name.trim() || 'Player'}. Your daily quests are waiting. Rank: E. Level: 1. Grow.`} />
             </p>
             <div className="row">
