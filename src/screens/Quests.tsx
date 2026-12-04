@@ -1,10 +1,13 @@
-// The QUESTS tab: today's quests and your own quest pool (Daily), Adventures (boss, event,
-// dungeons, challenges, season), the weekly Recap, and the Records trophy room.
+// The QUESTS tab: today's quests and your own quest pool (Daily), the habit tracker, the journal,
+// Adventures (boss, event, dungeons, challenges, season), the weekly Recap, and the Records trophy room.
 import { useState } from 'react'
 import { SectionTabs } from './body/shared'
 import { Adventures, EncounterCard } from './quests/Adventures'
 import { RecapSection } from './quests/Recap'
 import { RecordsSection } from './quests/Records'
+import { HabitsSection } from './quests/Habits'
+import { JournalSection } from './quests/Journal'
+import { QuestPoolBrowser } from './quests/QuestPool'
 import { Panel, SysTag } from '../components/ui'
 import { useGame } from '../state/GameContext'
 import { addCustomQuest, questAward, removeCustomQuest, toggleQuest } from '../state/actions'
@@ -12,10 +15,10 @@ import { isCleared } from '../game/daily'
 import { STATS, STAT_KEYS } from '../game/stats'
 import type { Difficulty, QuestInstance, QuestKind, StatKey } from '../game/types'
 
-function QuestRow({ q, award, onToggle }: { q: QuestInstance; award: number; onToggle: () => void }) {
+function QuestRow({ q, award, onToggle, leaving = false }: { q: QuestInstance; award: number; onToggle: () => void; leaving?: boolean }) {
   const xp = q.done ? q.awarded : award
   return (
-    <button className={`quest ${q.done ? 'done' : ''} ${q.kind}`} onClick={onToggle} aria-pressed={q.done}>
+    <button className={`quest ${q.done ? 'done' : ''} ${q.kind} ${leaving ? 'leaving' : ''}`} onClick={onToggle} aria-pressed={q.done} disabled={leaving}>
       <span className="quest-box" aria-hidden>
         {q.done && (
           <svg viewBox="0 0 16 16">
@@ -115,22 +118,28 @@ function Daily({ openCheckIn }: { openCheckIn: () => void }) {
   const day = state.days[today]
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
 
+  // A quest just completed stays a moment to play its "cleared" animation, then leaves the list.
+  const [leaving, setLeaving] = useState<string[]>([])
   const toggle = (q: QuestInstance) => {
     update((s) => toggleQuest(s, today, q.uid))
     if (!q.done && day) {
+      setLeaving((l) => [...l, q.uid])
+      window.setTimeout(() => setLeaving((l) => l.filter((x) => x !== q.uid)), 700)
       const xp = questAward(state, today, q)
       setToast({ id: Date.now(), text: `Quest complete  +${xp} XP` })
     }
   }
 
-  const groups: Array<[string, QuestInstance[]]> = day
-    ? [
-        ['Penalty', day.quests.filter((q) => q.kind === 'penalty')],
-        ['Body & Life', day.quests.filter((q) => q.kind === 'standard')],
-        ['Mind', day.quests.filter((q) => q.kind === 'mental')],
-      ]
-    : []
+  // Completed quests leave the list for the rest of the day (they're tucked under "Completed today").
+  const open = day?.quests.filter((q) => !q.done || leaving.includes(q.uid)) ?? []
+  const finished = day?.quests.filter((q) => q.done && !leaving.includes(q.uid)) ?? []
+  const groups: Array<[string, QuestInstance[]]> = [
+    ['Penalty', open.filter((q) => q.kind === 'penalty')],
+    ['Body & Life', open.filter((q) => q.kind === 'standard')],
+    ['Mind', open.filter((q) => q.kind === 'mental')],
+  ]
   const canRedo = day && !day.quests.some((q) => q.done)
+  const [showDone, setShowDone] = useState(false)
 
   return (
     <div className="stack">
@@ -157,11 +166,36 @@ function Daily({ openCheckIn }: { openCheckIn: () => void }) {
                 {name === 'Penalty' && <p className="hint" style={{ marginTop: 0 }}>Owed from a missed day. Clearing it feeds DIS.</p>}
                 <div className="quest-list">
                   {list.map((q) => (
-                    <QuestRow key={q.uid} q={q} award={questAward(state, today, q)} onToggle={() => toggle(q)} />
+                    <QuestRow key={q.uid} q={q} award={questAward(state, today, q)} onToggle={() => toggle(q)} leaving={leaving.includes(q.uid)} />
                   ))}
                 </div>
               </Panel>
             ),
+          )}
+          {finished.length > 0 && (
+            <Panel
+              title="Completed today"
+              aside={
+                <button className="link-btn" style={{ padding: 0 }} onClick={() => setShowDone(!showDone)}>
+                  {showDone ? 'HIDE' : `SHOW ${finished.length}`}
+                </button>
+              }
+            >
+              {showDone ? (
+                <>
+                  <p className="hint" style={{ marginTop: 0 }}>Tapped one by mistake? Tap it again to put it back.</p>
+                  <div className="quest-list">
+                    {finished.map((q) => (
+                      <QuestRow key={q.uid} q={q} award={q.awarded} onToggle={() => toggle(q)} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="hint" style={{ margin: 0 }}>
+                  {finished.length} of {day.quests.length} done. New quests arrive with tomorrow's check-in.
+                </p>
+              )}
+            </Panel>
           )}
           {day.condition === 'sick' && <p className="hint">Recovery mode: quests earn 1/4 XP. Rest up.</p>}
           {canRedo && (
@@ -196,6 +230,8 @@ function Daily({ openCheckIn }: { openCheckIn: () => void }) {
         <AddQuest />
       </Panel>
 
+      <QuestPoolBrowser />
+
       {toast && (
         <div key={toast.id} className="toast" onAnimationEnd={() => setToast(null)}>
           {toast.text}
@@ -205,9 +241,11 @@ function Daily({ openCheckIn }: { openCheckIn: () => void }) {
   )
 }
 
-export type QuestSection = 'daily' | 'adventures' | 'recap' | 'records'
+export type QuestSection = 'daily' | 'habits' | 'journal' | 'adventures' | 'recap' | 'records'
 const SECTIONS: Array<[QuestSection, string]> = [
   ['daily', 'Daily'],
+  ['habits', 'Habits'],
+  ['journal', 'Journal'],
   ['adventures', 'Adventures'],
   ['recap', 'Recap'],
   ['records', 'Records'],
@@ -232,6 +270,8 @@ export function Quests({ openCheckIn, start = 'daily' }: { openCheckIn: () => vo
             <Daily openCheckIn={openCheckIn} />
           </>
         )}
+        {section === 'habits' && <HabitsSection />}
+        {section === 'journal' && <JournalSection />}
         {section === 'adventures' && <Adventures />}
         {section === 'recap' && <RecapSection />}
         {section === 'records' && <RecordsSection />}
