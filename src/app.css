@@ -268,3 +268,55 @@
 .stock { display: flex; align-items: center; gap: 6px; flex: none; }
 .stock .chip { padding: 6px 11px; }
 .stock .mono { min-width: 56px; text-align: center; font-size: 0.85rem; }
+
+/* ----- Round 5: completed quests leave, alerts, habits, journal, quest pool ----- */
+.quest.leaving { animation: quest-out 0.7s ease forwards; pointer-events: none; }
+@keyframes quest-out {
+  0% { opacity: 1; transform: none; max-height: 200px; }
+  45% { opacity: 1; transform: translateX(0); box-shadow: 0 0 16px color-mix(in srgb, var(--ok) 45%, transparent); }
+  100% { opacity: 0; transform: translateX(40px); max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: -8px; border-width: 0; }
+}
+
+.alerts-panel { background: color-mix(in srgb, var(--gold) 50%, transparent); }
+.alerts-panel h2 { color: var(--gold); }
+.alert-item { display: flex; align-items: center; gap: 8px; padding: 8px 0 8px 10px; border-bottom: 1px solid var(--line); border-left: 2px solid var(--glow); }
+.alert-item:last-child { border-bottom: 0; }
+.alert-item.warn { border-left-color: var(--danger); }
+.alert-item-title { font-weight: 600; color: var(--text-strong); }
+.alert-item .chip { flex: none; }
+
+.day-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-picker .chip { padding: 8px 0; text-align: center; justify-content: center; }
+
+.habit { border: 1px solid var(--line); border-left: 2px solid var(--c); padding: 12px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.habit + .habit { margin-top: 0; }
+.habit.done { border-color: color-mix(in srgb, var(--ok) 45%, transparent); border-left-color: var(--c); }
+.habit-head { display: flex; align-items: center; gap: 12px; }
+.habit-check { flex: none; width: 34px; height: 34px; border: 1px solid var(--c); background: transparent; color: var(--bg); font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+.habit-check:disabled { opacity: 0.35; cursor: default; }
+.habit.done .habit-check { background: var(--c); box-shadow: 0 0 10px var(--c); }
+.habit-name { font-weight: 600; }
+.habit-streak { font-size: 1.3rem; color: var(--c); text-shadow: 0 0 8px color-mix(in srgb, var(--c) 50%, transparent); }
+.habit-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 12px 0 6px; }
+.habit-cell { height: 30px; border: 1px solid var(--line); background: transparent; color: var(--text-faint); font-family: var(--font-mono); font-size: 0.62rem; cursor: pointer; }
+.habit-cell.done { background: color-mix(in srgb, var(--c) 70%, transparent); border-color: var(--c); color: var(--bg); }
+.habit-cell.missed { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.habit-cell.open { border-style: dashed; border-color: var(--c); }
+.habit-cell.off { opacity: 0.3; cursor: default; }
+.habit-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.habit-edit { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+.journal-prompt { border-left: 2px solid var(--stat-spr); padding: 2px 0 2px 12px; margin-bottom: 12px; }
+.journal-prompt p { margin: 4px 0 10px; font-size: 1.05rem; color: var(--text-strong); }
+.journal-text { display: block; width: 100%; background: rgba(2, 6, 12, 0.7); border: 1px solid var(--edge); border-radius: 0; padding: 11px 12px; font-size: 1rem; line-height: 1.5; outline: none; resize: vertical; font-family: inherit; color: inherit; }
+.journal-text:focus { border-color: var(--glow); box-shadow: 0 0 10px var(--glow-soft); }
+.journal-entry { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.journal-meta { display: flex; justify-content: space-between; align-items: center; }
+.journal-q { font-style: italic; margin-top: 4px; }
+.journal-body { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.pool-cat { display: flex; justify-content: space-between; width: 100%; padding: 10px 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.pool-quest { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0 8px 8px; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
+.pool-dot { flex: none; width: 10px; height: 10px; border: 1px solid var(--ok); background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.pool-quest.off { color: var(--text-faint); text-decoration: line-through; }
+.pool-quest.off .pool-dot { background: transparent; border-color: var(--text-faint); box-shadow: none; }

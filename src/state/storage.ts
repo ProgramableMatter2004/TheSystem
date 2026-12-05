@@ -9,6 +9,9 @@ import { newFood } from '../game/food'
 import { dateKey } from '../game/dates'
 import { newRewards } from '../game/rewards'
 import { newAdventure } from '../game/adventure'
+import { newHabits } from '../game/habits'
+import { newJournal } from '../game/journal'
+import { newReminders } from '../game/reminders'
 
 const KEY = 'the-system:save'
 
@@ -63,6 +66,10 @@ export function migrate(data: unknown): GameState {
     // Saves from before the Rewards update start with an empty bag.
     rewards: migrateRewards(d),
     adventure: { ...newAdventure(), ...d.adventure },
+    // Saves from before the Habits update start with an empty tracker, journal and reminder list.
+    habits: { ...newHabits(), ...d.habits },
+    journal: { ...newJournal(), ...d.journal },
+    reminders: { ...newReminders(), ...d.reminders, builtIn: { ...newReminders().builtIn, ...d.reminders?.builtIn } },
   } as GameState
 }
 

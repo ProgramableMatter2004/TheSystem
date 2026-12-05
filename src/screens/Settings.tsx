@@ -5,11 +5,15 @@ import { ProfileForm } from '../components/ProfileForm'
 import { missing } from '../game/profile'
 import { useGame } from '../state/GameContext'
 import { newGame, updateProfile, updateSettings } from '../state/actions'
-import { backupFile, migrate } from '../state/storage'
-import { exportPhotos, importPhotos } from '../state/photos'
+import { migrate } from '../state/storage'
+import { importPhotos } from '../state/photos'
+import { saveBackup } from '../state/backup'
+import { markBackup } from '../state/reminderActions'
+import { RemindersPanel } from './Reminders'
+import { shortDate } from '../game/money'
 
 export function Settings() {
-  const { state, update, replace, previewAscension, setPreviewAscension } = useGame()
+  const { state, today, update, replace, previewAscension, setPreviewAscension } = useGame()
   const [draft, setDraft] = useState(state.profile!)
   const [saved, setSaved] = useState(false)
   const [message, setMessage] = useState('')
@@ -25,22 +29,10 @@ export function Settings() {
   }
 
   const exportBackup = async () => {
-    const file = backupFile(state, await exportPhotos(state.body.photos.map((p) => p.id)))
-    // On iPhone, the share sheet lets you "Save to Files". Elsewhere, download it.
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: 'The System backup' })
-        return
-      } catch {
-        // Cancelled: fall through to download.
-      }
+    if (await saveBackup(state)) {
+      update((s) => markBackup(s, today))
+      setMessage('Backup saved.')
     }
-    const url = URL.createObjectURL(file)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = file.name
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   const importBackup = async (file: File) => {
@@ -102,6 +94,8 @@ export function Settings() {
         </div>
       </Panel>
 
+      <RemindersPanel />
+
       <Panel title="Theme" aside={state.ascended ? 'Ascension earned' : 'System Blue'}>
         <p className="hint" style={{ marginTop: 0 }}>
           Themes, auras, frames, rank badges and level-up packs live in the Shop under Looks.
@@ -121,6 +115,9 @@ export function Settings() {
       <Panel title="Backup">
         <p className="hint" style={{ marginTop: 0 }}>
           Your data lives only on this phone. Save a backup now and then, especially before deleting the app.
+        </p>
+        <p className="hint">
+          Last backup: {state.reminders.lastBackup ? shortDate(state.reminders.lastBackup) : 'never'}.
         </p>
         <div className="row">
           <button className="btn" onClick={exportBackup}>

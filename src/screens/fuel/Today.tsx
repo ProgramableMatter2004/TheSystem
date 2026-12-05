@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Bar, Panel } from '../../components/ui'
 import { useGame } from '../../state/GameContext'
-import { eatLeftover, FOOD_DAILY_XP, foodXpOn, logFood, logSaved, removeFood, removeSaved, saveFood } from '../../state/foodActions'
+import { eatLeftover, FOOD_DAILY_XP, foodXpOn, itemsFromSlot, logFood, logMeal, logSaved, removeFood, removeMeal, removeSaved, saveFood, saveMeal } from '../../state/foodActions'
 import { searchFoods, type FoodHit } from '../../state/foodSearch'
 import { MEALS, costPerMeal, dayEntries, dayTotals, expiringSoon, expiryText, mealForHour } from '../../game/food'
 import { money } from '../../game/money'
@@ -219,6 +219,84 @@ function LogFood({ meal, setMeal }: { meal: MealSlot; setMeal: (m: MealSlot) => 
   )
 }
 
+/** Saved meals: several foods logged with one tap. */
+function MyMeals({ meal }: { meal: MealSlot }) {
+  const { state, today, update } = useGame()
+  const [edit, setEdit] = useState(false)
+  const meals = state.food.meals ?? []
+  if (!meals.length) return null
+  return (
+    <Panel
+      title="My meals"
+      aside={
+        <button className="link-btn" style={{ padding: 0 }} onClick={() => setEdit(!edit)}>
+          {edit ? 'DONE' : 'EDIT'}
+        </button>
+      }
+    >
+      {meals.map((m) => {
+        const kcal = m.items.reduce((t, i) => t + i.calories, 0)
+        const protein = m.items.reduce((t, i) => t + i.protein, 0)
+        const cost = m.items.reduce((t, i) => t + i.cost, 0)
+        return (
+          <div key={m.id} className="money-row">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div>{m.name}</div>
+              <span className="hint">
+                {m.items.map((i) => i.name).join(', ')} · {Math.round(kcal)} kcal · P {Math.round(protein)}
+                {cost > 0 ? ` · ${money(cost)}` : ''}
+              </span>
+            </div>
+            {edit ? (
+              <button className="chip" aria-label={`Delete ${m.name}`} onClick={() => update((s) => removeMeal(s, m.id))}>
+                ✕
+              </button>
+            ) : (
+              <button className="btn" style={{ flex: 'none', padding: '8px 12px' }} onClick={() => update((s) => logMeal(s, today, m.id, meal))}>
+                + Log
+              </button>
+            )}
+          </div>
+        )
+      })}
+      <p className="hint" style={{ marginBottom: 0 }}>Logs every food in the meal to {MEALS.find(([id]) => id === meal)![1].toLowerCase()}.</p>
+    </Panel>
+  )
+}
+
+/** "Save as meal" under a meal slot in Eaten today. */
+function SaveAsMeal({ slot, label }: { slot: MealSlot; label: string }) {
+  const { today, update } = useGame()
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState(`My ${label.toLowerCase()}`)
+  const [saved, setSaved] = useState(false)
+  if (saved) return <p className="hint" style={{ margin: '4px 0 0' }}>Saved to My meals.</p>
+  if (!open)
+    return (
+      <button className="link-btn" style={{ padding: '4px 0 0' }} onClick={() => setOpen(true)}>
+        SAVE {label.toUpperCase()} AS A MEAL →
+      </button>
+    )
+  return (
+    <div className="row" style={{ alignItems: 'flex-end', marginTop: 6 }}>
+      <div className="field" style={{ flex: 2, marginBottom: 0 }}>
+        <label>Meal name</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <button
+        className="btn"
+        disabled={!name.trim()}
+        onClick={() => {
+          update((s) => saveMeal(s, name, itemsFromSlot(s.food, today, slot)))
+          setSaved(true)
+        }}
+      >
+        Save
+      </button>
+    </div>
+  )
+}
+
 export function TodayTab() {
   const { state, today, update } = useGame()
   const [meal, setMeal] = useState<MealSlot>(mealForHour(new Date().getHours()))
@@ -257,6 +335,8 @@ export function TodayTab() {
           ))}
         </Panel>
       )}
+
+      <MyMeals meal={meal} />
 
       {state.food.saved.length > 0 && (
         <Panel
@@ -308,6 +388,7 @@ export function TodayTab() {
                   </button>
                 </div>
               ))}
+              {list.length > 1 && <SaveAsMeal key={list.map((e) => e.id).join()} slot={id} label={label} />}
             </div>
           )
         })}

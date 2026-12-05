@@ -2,7 +2,7 @@
 //
 // Food XP has its own daily allotment (FOOD_DAILY_XP): logging meals, hitting protein and
 // landing on your calorie target. Each reward has a claim key so it's paid once.
-import type { FoodEntry, FoodState, GameState, Ingredient, MealSlot, Recipe, SavedFood, StatKey } from '../game/types'
+import type { CustomMeal, FoodEntry, FoodState, GameState, Ingredient, MealItem, MealSlot, Recipe, SavedFood, StatKey } from '../game/types'
 import { goldFor, grantXp, toggleQuest } from './actions'
 import { addExpense } from './moneyActions'
 import { newId, prevMonth } from '../game/money'
@@ -118,6 +118,35 @@ export function logSaved(s: GameState, today: string, id: string, meal: MealSlot
     cost: f.cost * servings,
     source: f.source,
   })
+}
+
+// ----- Saved meals (several foods, one tap) -----
+
+/** Save a meal from its foods. Saving with the same name replaces the old one. */
+export function saveMeal(s: GameState, name: string, items: MealItem[]): GameState {
+  const clean = name.trim()
+  if (!clean || items.length === 0) return s
+  const old = s.food.meals.find((m) => m.name.toLowerCase() === clean.toLowerCase())
+  const meal: CustomMeal = { id: old?.id ?? newId('meal'), name: clean, items: items.map((i) => ({ ...i, ...roundMacros(i) })) }
+  return setFood(s, { meals: old ? s.food.meals.map((m) => (m.id === old.id ? meal : m)) : [...s.food.meals, meal] })
+}
+
+/** The foods logged in one meal slot on a day, ready to save as a meal. */
+export function itemsFromSlot(food: FoodState, date: string, slot: MealSlot): MealItem[] {
+  return dayEntries(food, date)
+    .filter((e) => e.meal === slot)
+    .map((e) => ({ name: e.name, servings: e.servings, cost: e.cost, source: e.source, calories: e.calories, protein: e.protein, carbs: e.carbs, fat: e.fat }))
+}
+
+/** Log every food in a saved meal to one meal slot. Meal XP still pays once per slot. */
+export function logMeal(s: GameState, today: string, id: string, slot: MealSlot): GameState {
+  const meal = s.food.meals.find((m) => m.id === id)
+  if (!meal) return s
+  return meal.items.reduce((next, item) => logFood(next, today, { ...item, date: today, meal: slot }), s)
+}
+
+export function removeMeal(s: GameState, id: string): GameState {
+  return setFood(s, { meals: s.food.meals.filter((m) => m.id !== id) })
 }
 
 // ----- Pantry -----
