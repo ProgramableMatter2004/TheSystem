@@ -50,6 +50,10 @@ export function Settings() {
 
   return (
     <div className="stack">
+      <div className="topline">
+        <span>SYSTEM // SETTINGS</span>
+        <span />
+      </div>
       <Panel title="Profile">
         <ProfileForm profile={draft} onChange={setDraft} sections={['body', 'money', 'fuel']} />
         {gaps.length > 0 && <p style={{ color: 'var(--danger)' }}>Still needed: {gaps.join(', ')}.</p>}

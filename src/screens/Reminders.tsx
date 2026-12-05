@@ -1,4 +1,4 @@
-// SYSTEM › Reminders: your own reminders, the System's built-in nudges, and the backup reminder.
+// Settings (gear) › Reminders: your own reminders, the System's built-in nudges, and the backup reminder.
 //
 // iPhone web apps can't pop up a notification at a set time on their own, so reminders show
 // on STATUS when you open the app. "Add to Calendar" puts one in the iPhone Calendar, which

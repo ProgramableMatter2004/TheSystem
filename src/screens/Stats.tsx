@@ -11,6 +11,10 @@ export function Stats() {
 
   return (
     <div className="stack">
+      <div className="topline">
+        <span>SYSTEM // STATS</span>
+        <span />
+      </div>
       <Panel hero title="Rank">
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           <RankBadge rank={state.rank} />

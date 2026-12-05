@@ -209,6 +209,25 @@ button, input, select { font: inherit; color: inherit; }
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .topline { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.22em; color: var(--accent-text); }
 .topline span:last-child { color: var(--text-faint); letter-spacing: 0.12em; }
+/* Leave room on the right of the top line for the gear button. */
+.app .topline { padding-right: 44px; min-height: 32px; }
+
+/* The SYSTEM (settings) gear in the top right corner. It sits at the right end of each screen's top line. */
+.gear-btn {
+  position: absolute;
+  top: calc(var(--safe-top) + 8px);
+  right: max(8px, calc(50% - 280px + 8px)); /* stays inside the 560px app column on wide screens */
+  z-index: 40;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.gear-btn svg { width: 22px; height: 22px; transition: transform 0.3s ease; }
+.gear-btn.on { color: var(--accent-text); border-color: var(--line); }
+.gear-btn.on svg { filter: drop-shadow(0 0 5px var(--glow)); transform: rotate(45deg); }
 
 .tabbar {
   position: fixed;
@@ -234,11 +253,11 @@ button, input, select { font: inherit; color: inherit; }
   gap: 5px;
   color: var(--text-faint);
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.62rem; /* five tabs leave room for bigger labels */
   letter-spacing: 0.18em;
   cursor: pointer;
 }
-.tab svg { width: 22px; height: 22px; }
+.tab svg { width: 24px; height: 24px; }
 .tab.on { color: var(--accent-text); }
 .tab.on svg { filter: drop-shadow(0 0 5px var(--glow)); }
 

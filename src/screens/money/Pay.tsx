@@ -160,7 +160,7 @@ function PaySetup() {
   return (
     <Panel title="Pay setup">
       <p className="hint" style={{ marginTop: 0 }}>
-        Wage, hours, pay schedule and state are in SYSTEM → Profile. Set these once so the paycheck matches your stub.
+        Wage, hours, pay schedule and state are in settings (the gear, top right) → Profile. Set these once so the paycheck matches your stub.
       </p>
       <p className="label">Pay dates</p>
       {weekly && <DateField label="First day of any pay period" value={pay.periodAnchor} onChange={(d) => set({ periodAnchor: d, datesConfirmed: true })} />}

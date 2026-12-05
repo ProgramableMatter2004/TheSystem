@@ -173,7 +173,7 @@ export const SEASON_BOOST_PCT = 10
 export const SEASON_CLEARS = 30
 
 export const SEASONS: Record<'bulk' | 'shred' | 'bloom' | 'harvest', SeasonDef> = {
-  bulk: { id: 'bulk', name: 'Bulk Season', detail: 'Winter and the holidays: budget hard, eat to gain, lift heavy. Raise your calorie target in SYSTEM if you’re bulking.', boost: ['STR', 'VIT'] },
+  bulk: { id: 'bulk', name: 'Bulk Season', detail: 'Winter and the holidays: budget hard, eat to gain, lift heavy. Raise your calorie target in settings (the gear) if you’re bulking.', boost: ['STR', 'VIT'] },
   bloom: { id: 'bloom', name: 'Bloom Season', detail: 'Spring: a fresh start. Build habits and reach out to people.', boost: ['SPR', 'CHA'] },
   shred: { id: 'shred', name: 'Shred Season', detail: 'Summer: cut, sweat, stay sharp. Lower your calorie target if you’re cutting.', boost: ['END', 'DIS'] },
   harvest: { id: 'harvest', name: 'Harvest Season', detail: 'Fall: learn, save, and store up for winter.', boost: ['INT', 'WLT'] },
