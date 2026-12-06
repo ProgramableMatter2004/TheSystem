@@ -115,7 +115,7 @@ export const STANDARD_QUESTS: QuestDef[] = [
   std('caffeine-cutoff', 'No caffeine after 2 PM', 'Fuel', ['VIT', 'DIS'], 'normal'),
   std('slow-meal', 'Eat one meal slowly, no screen', 'Fuel', ['VIT', 'SPR'], 'easy', gentle),
   std('new-veggie', 'Try a vegetable or recipe you\'ve never had', 'Fuel', ['VIT', 'INT'], 'normal'),
-  std('log-all-food', 'Log every meal in FUEL today', 'Fuel', ['VIT', 'DIS'], 'normal'),
+  std('log-all-food', 'Log every meal in BODY › Fuel today', 'Fuel', ['VIT', 'DIS'], 'normal'),
 
   // Sleep
   std('screens-off-bed', 'Screens off 30 minutes before bed', 'Sleep', ['VIT', 'DIS'], 'normal', gentle),

@@ -24,10 +24,11 @@ import { toggleHabit } from '../state/habitActions'
 import { activeDungeon, bossDamage, bossFor, dungeonDays, weeklyEvent } from '../game/adventure'
 import { DUNGEONS } from '../data/adventure'
 import { monthOf } from '../game/dates'
+import type { GoTo } from '../App'
 
 const CONDITION_NOTE = { normal: '', rest: 'Rest day', sick: 'Recovery mode', injured: 'Injured' }
 
-export function Home({ goTo, openCheckIn }: { goTo: (tab: 'quests' | 'stats' | 'money' | 'body' | 'fuel' | 'adventures' | 'habits' | 'journal') => void; openCheckIn: () => void }) {
+export function Home({ goTo, openCheckIn }: { goTo: (where: GoTo) => void; openCheckIn: () => void }) {
   const { state, today, update } = useGame()
   const profile = state.profile!
   const lv = levelFromXp(state.totalXp)

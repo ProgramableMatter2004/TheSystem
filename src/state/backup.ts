@@ -1,4 +1,4 @@
-// Saving a backup file (used by SYSTEM › Backup and the backup reminder on STATUS).
+// Saving a backup file (used by the settings screen's Backup panel and the backup reminder on STATUS).
 import type { GameState } from '../game/types'
 import { backupFile } from './storage'
 import { exportPhotos } from './photos'
